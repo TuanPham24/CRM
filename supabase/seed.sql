@@ -1,0 +1,61 @@
+-- DỮ LIỆU GIẢ — CHỈ DÙNG Ở SUPABASE LOCAL. Không chạy trên staging/production.
+-- Tài khoản test cho từng vai trò. Mật khẩu chung ghi trong docs/local-dev.md.
+
+-- 1. Tài khoản đăng nhập (trigger on_auth_user_created tự tạo profiles)
+with seed_users (id, email, full_name) as (
+  values
+    ('10000000-0000-4000-8000-000000000001'::uuid, 'admin@crm.local', 'Quản trị viên'),
+    ('10000000-0000-4000-8000-000000000002'::uuid, 'director@crm.local', 'Ban giám đốc'),
+    ('10000000-0000-4000-8000-000000000003'::uuid, 'leader@crm.local', 'Trưởng nhóm Sale'),
+    ('10000000-0000-4000-8000-000000000004'::uuid, 'sale1@crm.local', 'Nhân viên Sale 1'),
+    ('10000000-0000-4000-8000-000000000005'::uuid, 'sale2@crm.local', 'Nhân viên Sale 2'),
+    ('10000000-0000-4000-8000-000000000006'::uuid, 'marketing@crm.local', 'Nhân viên Marketing'),
+    ('10000000-0000-4000-8000-000000000007'::uuid, 'sale3@crm.local', 'Sale đã nghỉ (bị khóa)')
+)
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change
+)
+select
+  '00000000-0000-0000-0000-000000000000', id, 'authenticated', 'authenticated', email,
+  extensions.crypt('CrmLocal2026', extensions.gen_salt('bf')), now(),
+  '{"provider":"email","providers":["email"]}'::jsonb,
+  jsonb_build_object('full_name', full_name), now(), now(),
+  '', '', '', ''
+from seed_users;
+
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+select
+  gen_random_uuid(), u.id, u.id::text,
+  jsonb_build_object('sub', u.id::text, 'email', u.email, 'email_verified', true),
+  'email', now(), now(), now()
+from auth.users u
+where u.email like '%@crm.local';
+
+-- 2. Vai trò
+insert into public.user_roles (user_id, role) values
+  ('10000000-0000-4000-8000-000000000001', 'admin'),
+  ('10000000-0000-4000-8000-000000000002', 'director'),
+  ('10000000-0000-4000-8000-000000000003', 'sale_leader'),
+  ('10000000-0000-4000-8000-000000000004', 'sale'),
+  ('10000000-0000-4000-8000-000000000005', 'sale'),
+  ('10000000-0000-4000-8000-000000000006', 'marketing'),
+  ('10000000-0000-4000-8000-000000000007', 'sale');
+
+-- 3. Nhóm "Sale chung" (tạo trong migration): leader + toàn bộ sale
+insert into public.team_members (team_id, user_id, is_leader)
+select t.id, m.user_id, m.is_leader
+from public.teams t
+cross join (values
+  ('10000000-0000-4000-8000-000000000003'::uuid, true),
+  ('10000000-0000-4000-8000-000000000004'::uuid, false),
+  ('10000000-0000-4000-8000-000000000005'::uuid, false),
+  ('10000000-0000-4000-8000-000000000007'::uuid, false)
+) as m (user_id, is_leader)
+where t.name = 'Sale chung';
+
+-- 4. sale3 đã nghỉ việc: tài khoản bị khóa
+update public.profiles
+set is_active = false, deactivated_at = now()
+where id = '10000000-0000-4000-8000-000000000007';
