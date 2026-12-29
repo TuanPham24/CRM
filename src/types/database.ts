@@ -5,7 +5,61 @@ export type Database = {
   
   "public": {
           Tables: {
-            "profiles": {
+            "audit_log": {
+                  Row: {
+                    "action": string,"changes": NonNullable<Json>,"created_at": string,"created_by": string | null,"id": string,"reason": string | null,"record_id": string,"table_name": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"changes"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"id"?: string,"reason"?: string | null,"record_id": string,"table_name": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "action"?: string,"changes"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"id"?: string,"reason"?: string | null,"record_id"?: string,"table_name"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"customers": {
+                  Row: {
+                    "assigned_at": string | null,"campaign": string | null,"collected_at": string,"company_name": string | null,"consent_at": string | null,"consent_text_version": string | null,"consult_status": Database["public"]['Enums']["consult_status"],"created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"email": string | null,"email_normalized": string | null,"expected_close_date": string | null,"full_name": string,"id": string,"job_title": string | null,"last_activity_at": string | null,"legal_basis": Database["public"]['Enums']["legal_basis"],"marketing_consent": boolean,"need_summary": string | null,"owner_id": string | null,"phone": string | null,"phone_normalized": string | null,"potential_level": Database["public"]['Enums']["potential_level"] | null,"province": string | null,"source_id": string | null,"unsubscribed_at": string | null,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assigned_at"?: string | null,"campaign"?: string | null,"collected_at"?: string,"company_name"?: string | null,"consent_at"?: string | null,"consent_text_version"?: string | null,"consult_status"?: Database["public"]['Enums']["consult_status"],"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"email"?: string | null,"email_normalized"?: never,"expected_close_date"?: string | null,"full_name": string,"id"?: string,"job_title"?: string | null,"last_activity_at"?: string | null,"legal_basis"?: Database["public"]['Enums']["legal_basis"],"marketing_consent"?: boolean,"need_summary"?: string | null,"owner_id"?: string | null,"phone"?: string | null,"phone_normalized"?: never,"potential_level"?: Database["public"]['Enums']["potential_level"] | null,"province"?: string | null,"source_id"?: string | null,"unsubscribed_at"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "assigned_at"?: string | null,"campaign"?: string | null,"collected_at"?: string,"company_name"?: string | null,"consent_at"?: string | null,"consent_text_version"?: string | null,"consult_status"?: Database["public"]['Enums']["consult_status"],"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"email"?: string | null,"email_normalized"?: never,"expected_close_date"?: string | null,"full_name"?: string,"id"?: string,"job_title"?: string | null,"last_activity_at"?: string | null,"legal_basis"?: Database["public"]['Enums']["legal_basis"],"marketing_consent"?: boolean,"need_summary"?: string | null,"owner_id"?: string | null,"phone"?: string | null,"phone_normalized"?: never,"potential_level"?: Database["public"]['Enums']["potential_level"] | null,"province"?: string | null,"source_id"?: string | null,"unsubscribed_at"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "customers_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "customers_source_id_fkey"
+      columns: ["source_id"]
+isOneToOne: false
+      referencedRelation: "lead_sources"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"lead_sources": {
+                  Row: {
+                    "code": string,"created_at": string,"created_by": string | null,"id": string,"is_active": boolean,"is_self_sourced": boolean,"name": string,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"is_self_sourced"?: boolean,"name": string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "code"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"is_self_sourced"?: boolean,"name"?: string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"profiles": {
                   Row: {
                     "created_at": string,"created_by": string | null,"deactivated_at": string | null,"email": string,"full_name": string,"id": string,"is_active": boolean,"updated_at": string
                   }
@@ -138,15 +192,72 @@ isOneToOne: true
 "is_my_leader":
 { Args: { "p_user_id": string }; Returns: boolean
                            },
+"is_self_sourced":
+{ Args: { "p_source_id": string }; Returns: boolean
+                           },
 "is_team_leader":
 { Args: { "p_team_id": string }; Returns: boolean
                            },
 "is_team_member":
 { Args: { "p_team_id": string }; Returns: boolean
+                           },
+"normalize_email":
+{ Args: { "p_email": string }; Returns: string
+                           },
+"normalize_phone":
+{ Args: { "p_phone": string }; Returns: string
+                           },
+"restore_customer":
+{ Args: { "p_customer_id": string,"p_reason": string }; Returns: undefined
+                           },
+"search_customers":
+{ Args: { "p_limit"?: number,"p_offset"?: number,"p_query": string }; Returns: {
+              "assigned_at": string | null,
+"campaign": string | null,
+"collected_at": string,
+"company_name": string | null,
+"consent_at": string | null,
+"consent_text_version": string | null,
+"consult_status": Database["public"]['Enums']["consult_status"],
+"created_at": string,
+"created_by": string | null,
+"deleted_at": string | null,
+"deleted_by": string | null,
+"email": string | null,
+"email_normalized": string | null,
+"expected_close_date": string | null,
+"full_name": string,
+"id": string,
+"job_title": string | null,
+"last_activity_at": string | null,
+"legal_basis": Database["public"]['Enums']["legal_basis"],
+"marketing_consent": boolean,
+"need_summary": string | null,
+"owner_id": string | null,
+"phone": string | null,
+"phone_normalized": string | null,
+"potential_level": Database["public"]['Enums']["potential_level"] | null,
+"province": string | null,
+"source_id": string | null,
+"unsubscribed_at": string | null,
+"updated_at": string,
+"updated_by": string | null
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "customers"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"soft_delete_customer":
+{ Args: { "p_customer_id": string,"p_reason": string }; Returns: undefined
+                           },
+"vn_unaccent":
+{ Args: { "p_text": string }; Returns: string
                            }
           }
           Enums: {
-            "app_role": "admin"|"director"|"sale_leader"|"sale"|"marketing"
+            "app_role": "admin"|"director"|"sale_leader"|"sale"|"marketing","consult_status": "moi"|"da_goi"|"dang_tu_van"|"da_bao_gia"|"hen_lai"|"chot"|"khong_tiem_nang","legal_basis": "consent"|"contract","potential_level": "cao"|"trung_binh"|"thap"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -262,7 +373,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "app_role": ["admin", "director", "sale_leader", "sale", "marketing"]
+            "app_role": ["admin", "director", "sale_leader", "sale", "marketing"],"consult_status": ["moi", "da_goi", "dang_tu_van", "da_bao_gia", "hen_lai", "chot", "khong_tiem_nang"],"legal_basis": ["consent", "contract"],"potential_level": ["cao", "trung_binh", "thap"]
           }
         }
 } as const

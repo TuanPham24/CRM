@@ -37,6 +37,50 @@ Tài liệu này cập nhật theo từng module. Mỗi dòng phải có test pg
 | Không xóa tài khoản đã có hồ sơ | Khóa ngoại `on delete restrict` |
 | Mọi thao tác đều ghi nhật ký (ai, lúc nào, từ gì sang gì, lý do) | `role_change_history` |
 
+## T3: Khách hàng / lead
+
+| Thao tác | Chưa đăng nhập | sale | sale_leader | marketing | director | admin |
+|---|---|---|---|---|---|---|
+| Xem `customers` | ✗ | khách của mình | khách của mình + thành viên nhóm + kho chưa giao | ✗ (0 dòng) | tất cả chưa xóa | tất cả, kể cả đã xóa mềm |
+| Thêm khách | ✗ | có, định tuyến theo nguồn (dưới) | cho mình / thành viên nhóm / vào kho | ✗ | ✗ | có |
+| Sửa thông tin, trạng thái tư vấn | ✗ | khách của mình | khách trong phạm vi | ✗ | ✗ | có |
+| Đổi người phụ trách (`owner_id`) | ✗ | ✗ | ✗ (T4: qua hàm có nhật ký) | ✗ | ✗ | ✗ (T4) |
+| Xóa mềm (`soft_delete_customer`, bắt buộc lý do) | ✗ | ✗ | khách trong phạm vi | ✗ | ✗ | có |
+| Khôi phục (`restore_customer`) | ✗ | ✗ | ✗ | ✗ | ✗ | có |
+| Xóa cứng | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ (không cấp quyền DELETE) |
+| Xem `audit_log` | ✗ | ✗ | ✗ | ✗ | có | có |
+| Xem `lead_sources` | ✗ | có | có | có | có | có (sửa được) |
+
+Tài khoản bị khóa / chưa có vai trò: không thấy khách nào, kể cả khách cũ của mình.
+
+### Sale tự nhập khách: định tuyến theo nguồn (đã chốt 29/12/2026)
+
+| Nguồn khách | Khách thuộc về |
+|---|---|
+| `lead_sources.is_self_sourced = true` ("Giới thiệu", "Tự tìm") | Sale nhập khách |
+| Nguồn công ty (Facebook, TikTok, Website, Zalo, Sự kiện, Partner, Khác) hoặc không ghi nguồn | Kho leader (`owner_id = NULL`) |
+
+- Trigger `customers_before_insert` tự đặt `owner_id`, sale không gán khách hộ người khác được. RLS kiểm tra lại lần nữa.
+- Vẫn ghi `created_by` = sale đã nhập, để leader biết ai mang lead về.
+- Admin đổi `is_self_sourced` của một nguồn trong bảng `lead_sources`.
+
+### Chặn trùng
+
+- Unique index trên `phone_normalized` và `email_normalized` (bỏ qua khách đã xóa mềm).
+- Lỗi trả về là `23505` kèm tên ràng buộc `customers_phone_unique` / `customers_email_unique`, **không** cho biết khách đang thuộc ai.
+
+### Ghi chú cho frontend
+
+- Sale nhập lead nguồn công ty: gửi với `Prefer: return=minimal` (không `.select()` sau `.insert()`), vì khách vào kho nên sale không đọc lại được. Báo: "Đã chuyển lead vào kho, leader sẽ phân bổ".
+- Lỗi `23505` + `customers_phone_unique` / `customers_email_unique`: báo "Khách đã có trong hệ thống, vui lòng liên hệ leader".
+- Tìm kiếm dùng RPC `search_customers(p_query, p_limit, p_offset)`: không phân biệt dấu, tối đa 100 dòng mỗi trang, RLS áp dụng như đọc bảng.
+- Không tự đặt `id`, `owner_id` (với sale), `created_by`, `deleted_at`: không được cấp quyền ghi các cột này.
+
+### Nhật ký `audit_log`
+
+- Ghi bằng trigger khi thêm khách, đổi người phụ trách, trạng thái tư vấn, nguồn, đồng ý quảng cáo, xóa mềm, khôi phục.
+- **Không** lưu tên, SĐT, email. Chỉ được thêm, chặn sửa/xóa với mọi role.
+
 ## Chưa làm (task sau)
 
 - Tạo/mời người dùng và chặn đăng nhập ở tầng Auth khi khóa tài khoản: cần Edge Function dùng service role (vùng 🔒 1), sẽ trình duyệt riêng.
