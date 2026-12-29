@@ -71,6 +71,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"holidays": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"holiday_date": string,"id": string,"name": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"holiday_date": string,"id"?: string,"name": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"holiday_date"?: string,"id"?: string,"name"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"lead_sources": {
                   Row: {
                     "code": string,"created_at": string,"created_by": string | null,"id": string,"is_active": boolean,"is_self_sourced": boolean,"name": string,"sort_order": number,"updated_at": string
@@ -268,6 +282,11 @@ isOneToOne: true
 "is_team_member":
 { Args: { "p_team_id": string }; Returns: boolean
                            },
+"lead_alerts":
+{ Args: { "p_as_of"?: string,"p_limit"?: number,"p_offset"?: number }; Returns: {
+              "alert_type": string,"customer_id": string,"owner_id": string,"since": string,"working_days": number
+            }[]
+                           },
 "normalize_email":
 { Args: { "p_email": string }; Returns: string
                            },
@@ -324,6 +343,9 @@ isOneToOne: true
                            },
 "vn_unaccent":
 { Args: { "p_text": string }; Returns: string
+                           },
+"working_days_between":
+{ Args: { "p_from": string,"p_to": string }; Returns: number
                            }
           }
           Enums: {
