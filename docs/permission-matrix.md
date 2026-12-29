@@ -44,7 +44,7 @@ Tài liệu này cập nhật theo từng module. Mỗi dòng phải có test pg
 | Xem `customers` | ✗ | khách của mình | khách của mình + thành viên nhóm + kho chưa giao | ✗ (0 dòng) | tất cả chưa xóa | tất cả, kể cả đã xóa mềm |
 | Thêm khách | ✗ | có, định tuyến theo nguồn (dưới) | cho mình / thành viên nhóm / vào kho | ✗ | ✗ | có |
 | Sửa thông tin, trạng thái tư vấn | ✗ | khách của mình | khách trong phạm vi | ✗ | ✗ | có |
-| Đổi người phụ trách (`owner_id`) | ✗ | ✗ | ✗ (T4: qua hàm có nhật ký) | ✗ | ✗ | ✗ (T4) |
+| Đổi người phụ trách (`owner_id`) | ✗ | không sửa trực tiếp; trả về kho qua `transfer_customer` (T4) | qua `transfer_customer` (T4) | ✗ | ✗ | qua `transfer_customer` (T4) |
 | Xóa mềm (`soft_delete_customer`, bắt buộc lý do) | ✗ | ✗ | khách trong phạm vi | ✗ | ✗ | có |
 | Khôi phục (`restore_customer`) | ✗ | ✗ | ✗ | ✗ | ✗ | có |
 | Xóa cứng | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ (không cấp quyền DELETE) |
@@ -80,6 +80,62 @@ Tài khoản bị khóa / chưa có vai trò: không thấy khách nào, kể c�
 
 - Ghi bằng trigger khi thêm khách, đổi người phụ trách, trạng thái tư vấn, nguồn, đồng ý quảng cáo, xóa mềm, khôi phục.
 - **Không** lưu tên, SĐT, email. Chỉ được thêm, chặn sửa/xóa với mọi role.
+
+## T4: Giao / chuyển / thu hồi khách
+
+Không ai sửa `customers.owner_id` trực tiếp. Mọi thay đổi đi qua 2 hàm dưới đây: bắt buộc lý do (1–500 ký tự), ghi vào `ownership_history` (chỉ được thêm) và `audit_log`.
+
+| Thao tác | Chưa đăng nhập | sale | sale_leader | marketing | director | admin |
+|---|---|---|---|---|---|---|
+| `transfer_customer(khách, người_nhận, lý_do)`: giao từ kho / chuyển / thu hồi về kho (`người_nhận = NULL`) | ✗ | chỉ **trả khách của mình về kho** | khách trong nhóm + kho; người nhận là mình hoặc thành viên nhóm | ✗ | ✗ | mọi khách, mọi người nhận hợp lệ |
+| `handover_user_customers(người_cũ, người_nhận, lý_do)`: bàn giao toàn bộ khách (nghỉ việc) | ✗ | ✗ | người cũ và người nhận trong nhóm mình | ✗ | ✗ | có |
+| Xem `ownership_history` | ✗ | lịch sử khách đang thuộc mình | lịch sử khách trong phạm vi | ✗ | tất cả | tất cả |
+| Sửa / xóa `ownership_history` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ (chặn bằng trigger với mọi role) |
+
+- Người nhận phải **đang hoạt động** và có vai trò `sale` hoặc `sale_leader`.
+- Khách ngoài phạm vi hoặc đã xóa mềm: báo "Không tìm thấy khách", không lộ khách đang thuộc ai.
+- Loại thao tác lưu trong `ownership_history.action`: `assign` (giao từ kho), `transfer`, `recall` (leader/admin thu hồi về kho), `return` (sale tự trả), `handover` (bàn giao khi nghỉ việc).
+- Mốc người phụ trách ban đầu (lúc tạo khách) nằm trong `audit_log` (action `insert`).
+- Quy trình nghỉ việc: admin khóa tài khoản (`admin_set_user_active`) → admin/leader gọi `handover_user_customers` chuyển khách về leader → leader giao lại bằng `transfer_customer`.
+- Đổi người phụ trách **không** đổi người được ghi doanh số của deal đã chốt (sẽ làm ở module deals).
+
+## T5: Ghi chú tư vấn & hoạt động (`activities`)
+
+| Thao tác | Chưa đăng nhập | sale | sale_leader | marketing | director | admin |
+|---|---|---|---|---|---|---|
+| Xem | ✗ | hoạt động của khách đang thuộc mình | hoạt động của khách trong phạm vi + kho | ✗ (0 dòng) | tất cả khách chưa xóa | tất cả |
+| Thêm | ✗ | khách của mình | khách trong phạm vi + kho | ✗ | ✗ (chỉ xem) | mọi khách chưa xóa mềm |
+| Sửa / xóa | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ (bất biến, chặn bằng trigger với mọi role) |
+
+- Ghi sai thì thêm **ghi chú đính chính** (`corrects_activity_id` trỏ về ghi chú cũ của cùng khách). Ghi chú cũ giữ nguyên.
+- Người viết (`created_by`) và thời điểm ghi (`created_at`) do trigger đặt, người dùng không tự đặt được.
+- `occurred_at`: thời điểm hoạt động diễn ra, cho phép ghi bù quá khứ, chặn tương lai.
+- Mỗi hoạt động mới cập nhật `customers.last_activity_at` = thời điểm ghi lên CRM (dùng cho cảnh báo ở T6).
+- Khách chuyển sang sale mới: sale mới thấy toàn bộ lịch sử chăm sóc cũ; sale cũ không còn thấy.
+- Nội dung ghi chú là dữ liệu cá nhân (🔒 5): không đưa vào `audit_log`, không log.
+
+## T6: Ngày làm việc & cảnh báo lead
+
+| Thao tác | Chưa đăng nhập | sale | sale_leader | marketing | director | admin |
+|---|---|---|---|---|---|---|
+| Xem `holidays` (lịch nghỉ lễ/Tết) | ✗ | có | có | có | có | có |
+| Thêm / sửa / xóa `holidays` | ✗ | ✗ | ✗ | ✗ | ✗ | có |
+| `working_days_between(từ, đến)` | ✗ | có | có | có | có | có |
+| `lead_alerts(mốc, limit, offset)` | ✗ | ✗ | khách trong nhóm (theo RLS `customers`) | ✗ | ✗ | tất cả |
+
+- **Ngày làm việc:** tính theo ngày giờ Việt Nam (`Asia/Ho_Chi_Minh`), bỏ thứ 7, chủ nhật và ngày trong `holidays`. Đếm các ngày trong khoảng (ngày bắt đầu, ngày kết thúc]: không tính ngày bắt đầu.
+- **Cảnh báo** (chỉ cảnh báo, không tự thu hồi; leader quyết định thu hồi bằng `transfer_customer`):
+
+  | Loại (`alert_type`) | Điều kiện | Mốc tính |
+  |---|---|---|
+  | `chua_lien_he` | Trạng thái "Mới" và chưa có hoạt động nào kể từ lúc nhận, **đủ 3** ngày làm việc | `assigned_at` |
+  | `cham_soc_cham` | Đã liên hệ, **đủ 7** ngày làm việc không có hoạt động mới | hoạt động gần nhất (hoặc `assigned_at` nếu chưa có) |
+
+  Ví dụ: nhận lead thứ 2, đến thứ 5 là đủ 3 ngày (T3, T4, T5) thì cảnh báo ngay trong ngày thứ 5.
+- Không cảnh báo khách trong kho, đã xóa mềm, trạng thái "Chốt" hoặc "Không tiềm năng".
+- Chuyển khách cho sale mới thì `assigned_at` đặt lại, sale mới được tính lại từ đầu.
+- `lead_alerts` chỉ trả id khách, id người phụ trách, loại, mốc, số ngày; tối đa 200 dòng mỗi trang.
+- Chưa hỗ trợ **ngày làm bù** (thứ 7 đi làm thay ngày nghỉ). Nếu công ty cần, sẽ thêm sau.
 
 ## Chưa làm (task sau)
 

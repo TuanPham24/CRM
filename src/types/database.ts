@@ -5,7 +5,33 @@ export type Database = {
   
   "public": {
           Tables: {
-            "audit_log": {
+            "activities": {
+                  Row: {
+                    "activity_type": Database["public"]['Enums']["activity_type"],"content": string,"corrects_activity_id": string | null,"created_at": string,"created_by": string | null,"customer_id": string,"id": string,"occurred_at": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activity_type"?: Database["public"]['Enums']["activity_type"],"content": string,"corrects_activity_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_id": string,"id"?: string,"occurred_at"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "activity_type"?: Database["public"]['Enums']["activity_type"],"content"?: string,"corrects_activity_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_id"?: string,"id"?: string,"occurred_at"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "activities_corrects_activity_id_fkey"
+      columns: ["corrects_activity_id"]
+isOneToOne: false
+      referencedRelation: "activities"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "activities_customer_id_fkey"
+      columns: ["customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"audit_log": {
                   Row: {
                     "action": string,"changes": NonNullable<Json>,"created_at": string,"created_by": string | null,"id": string,"reason": string | null,"record_id": string,"table_name": string,"updated_at": string
                   }
@@ -45,6 +71,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"holidays": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"holiday_date": string,"id": string,"name": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"holiday_date": string,"id"?: string,"name": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"holiday_date"?: string,"id"?: string,"name"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"lead_sources": {
                   Row: {
                     "code": string,"created_at": string,"created_by": string | null,"id": string,"is_active": boolean,"is_self_sourced": boolean,"name": string,"sort_order": number,"updated_at": string
@@ -58,6 +98,38 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"ownership_history": {
+                  Row: {
+                    "action": string,"created_at": string,"created_by": string | null,"customer_id": string,"from_owner_id": string | null,"id": string,"reason": string,"to_owner_id": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"created_at"?: string,"created_by"?: string | null,"customer_id": string,"from_owner_id"?: string | null,"id"?: string,"reason": string,"to_owner_id"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "action"?: string,"created_at"?: string,"created_by"?: string | null,"customer_id"?: string,"from_owner_id"?: string | null,"id"?: string,"reason"?: string,"to_owner_id"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ownership_history_customer_id_fkey"
+      columns: ["customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ownership_history_from_owner_id_fkey"
+      columns: ["from_owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ownership_history_to_owner_id_fkey"
+      columns: ["to_owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"profiles": {
                   Row: {
@@ -174,17 +246,26 @@ isOneToOne: true
 "admin_set_user_role":
 { Args: { "p_reason"?: string,"p_role": Database["public"]['Enums']["app_role"],"p_user_id": string }; Returns: undefined
                            },
+"apply_owner_change":
+{ Args: { "p_action": string,"p_customer_id": string,"p_from": string,"p_reason": string,"p_to": string }; Returns: undefined
+                           },
 "assert_admin_caller":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
 "current_app_role":
 { Args: Record<PropertyKey, never>; Returns: Database["public"]['Enums']["app_role"]
                            },
+"handover_user_customers":
+{ Args: { "p_from_user_id": string,"p_reason": string,"p_to_user_id": string }; Returns: number
+                           },
 "has_any_role":
 { Args: { "p_roles": (Database["public"]['Enums']["app_role"])[] }; Returns: boolean
                            },
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"is_assignable_owner":
+{ Args: { "p_user_id": string }; Returns: boolean
                            },
 "is_leader_of":
 { Args: { "p_user_id": string }; Returns: boolean
@@ -200,6 +281,11 @@ isOneToOne: true
                            },
 "is_team_member":
 { Args: { "p_team_id": string }; Returns: boolean
+                           },
+"lead_alerts":
+{ Args: { "p_as_of"?: string,"p_limit"?: number,"p_offset"?: number }; Returns: {
+              "alert_type": string,"customer_id": string,"owner_id": string,"since": string,"working_days": number
+            }[]
                            },
 "normalize_email":
 { Args: { "p_email": string }; Returns: string
@@ -252,12 +338,18 @@ isOneToOne: true
 "soft_delete_customer":
 { Args: { "p_customer_id": string,"p_reason": string }; Returns: undefined
                            },
+"transfer_customer":
+{ Args: { "p_customer_id": string,"p_new_owner_id": string,"p_reason": string }; Returns: undefined
+                           },
 "vn_unaccent":
 { Args: { "p_text": string }; Returns: string
+                           },
+"working_days_between":
+{ Args: { "p_from": string,"p_to": string }; Returns: number
                            }
           }
           Enums: {
-            "app_role": "admin"|"director"|"sale_leader"|"sale"|"marketing","consult_status": "moi"|"da_goi"|"dang_tu_van"|"da_bao_gia"|"hen_lai"|"chot"|"khong_tiem_nang","legal_basis": "consent"|"contract","potential_level": "cao"|"trung_binh"|"thap"
+            "activity_type": "ghi_chu"|"cuoc_goi"|"gap_mat"|"email"|"tin_nhan"|"khac","app_role": "admin"|"director"|"sale_leader"|"sale"|"marketing","consult_status": "moi"|"da_goi"|"dang_tu_van"|"da_bao_gia"|"hen_lai"|"chot"|"khong_tiem_nang","legal_basis": "consent"|"contract","potential_level": "cao"|"trung_binh"|"thap"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -373,7 +465,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "app_role": ["admin", "director", "sale_leader", "sale", "marketing"],"consult_status": ["moi", "da_goi", "dang_tu_van", "da_bao_gia", "hen_lai", "chot", "khong_tiem_nang"],"legal_basis": ["consent", "contract"],"potential_level": ["cao", "trung_binh", "thap"]
+            "activity_type": ["ghi_chu", "cuoc_goi", "gap_mat", "email", "tin_nhan", "khac"],"app_role": ["admin", "director", "sale_leader", "sale", "marketing"],"consult_status": ["moi", "da_goi", "dang_tu_van", "da_bao_gia", "hen_lai", "chot", "khong_tiem_nang"],"legal_basis": ["consent", "contract"],"potential_level": ["cao", "trung_binh", "thap"]
           }
         }
 } as const

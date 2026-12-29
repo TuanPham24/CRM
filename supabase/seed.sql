@@ -83,3 +83,34 @@ select
     else null
   end
 from generate_series(1, 30) as i;
+
+-- 6. Hoạt động chăm sóc giả (T5): 1 ghi chú cho mỗi khách đã có người phụ trách và đã được liên hệ.
+insert into public.activities (customer_id, activity_type, content, created_by)
+select
+  c.id,
+  (array['cuoc_goi', 'ghi_chu', 'tin_nhan', 'gap_mat']::public.activity_type[])[1 + (row_number() over (order by c.phone_normalized) % 4)::int],
+  (array[
+    'Đã gọi, khách hẹn gọi lại cuối tuần',
+    'Khách quan tâm gói cơ bản, cần báo giá',
+    'Đã gửi báo giá qua Zalo',
+    'Gặp trực tiếp, khách cần thêm thời gian cân nhắc'
+  ])[1 + (row_number() over (order by c.phone_normalized) % 4)::int],
+  c.owner_id
+from public.customers c
+where c.owner_id is not null
+  and c.consult_status <> 'moi'
+  and c.email like '%@example.com';
+
+-- 7. Ngày nghỉ lễ mẫu cho local (T6). Trên môi trường thật, admin nhập lịch nghỉ chính thức hằng năm.
+insert into public.holidays (holiday_date, name) values
+  ('2027-01-01', 'Tết Dương lịch')
+on conflict (holiday_date) do nothing;
+
+-- 8. Dựng mốc thời gian để thấy cảnh báo lead ở local (T6):
+--    2 khách trạng thái "Mới" (sale1, sale2) nhận từ 10 ngày trước, chưa liên hệ;
+--    2 khách của sale2 đã tư vấn nhưng mốc ghi chú gần nhất bị lùi về 15 ngày trước (mốc dựng giả).
+update public.customers set assigned_at = now() - interval '10 days'
+where phone_normalized in ('0900000107', '0900000114') and consult_status = 'moi';
+update public.customers set assigned_at = now() - interval '30 days', consult_status = 'dang_tu_van',
+  last_activity_at = now() - interval '15 days'
+where phone_normalized in ('0900000111', '0900000112');
