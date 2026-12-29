@@ -83,3 +83,21 @@ select
     else null
   end
 from generate_series(1, 30) as i;
+
+-- 6. Hoạt động chăm sóc giả (T5): 1 ghi chú cho mỗi khách đã có người phụ trách và đã được liên hệ.
+insert into public.activities (customer_id, activity_type, content, created_by)
+select
+  c.id,
+  (array['cuoc_goi', 'ghi_chu', 'tin_nhan', 'gap_mat']::public.activity_type[])[1 + (row_number() over (order by c.phone_normalized) % 4)::int],
+  (array[
+    'Đã gọi, khách hẹn gọi lại cuối tuần',
+    'Khách quan tâm gói cơ bản, cần báo giá',
+    'Đã gửi báo giá qua Zalo',
+    'Gặp trực tiếp, khách cần thêm thời gian cân nhắc'
+  ])[1 + (row_number() over (order by c.phone_normalized) % 4)::int],
+  c.owner_id
+from public.customers c
+where c.owner_id is not null
+  and c.consult_status <> 'moi'
+  and c.email like '%@example.com';
+

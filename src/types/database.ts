@@ -5,7 +5,33 @@ export type Database = {
   
   "public": {
           Tables: {
-            "audit_log": {
+            "activities": {
+                  Row: {
+                    "activity_type": Database["public"]['Enums']["activity_type"],"content": string,"corrects_activity_id": string | null,"created_at": string,"created_by": string | null,"customer_id": string,"id": string,"occurred_at": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activity_type"?: Database["public"]['Enums']["activity_type"],"content": string,"corrects_activity_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_id": string,"id"?: string,"occurred_at"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "activity_type"?: Database["public"]['Enums']["activity_type"],"content"?: string,"corrects_activity_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_id"?: string,"id"?: string,"occurred_at"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "activities_corrects_activity_id_fkey"
+      columns: ["corrects_activity_id"]
+isOneToOne: false
+      referencedRelation: "activities"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "activities_customer_id_fkey"
+      columns: ["customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"audit_log": {
                   Row: {
                     "action": string,"changes": NonNullable<Json>,"created_at": string,"created_by": string | null,"id": string,"reason": string | null,"record_id": string,"table_name": string,"updated_at": string
                   }
@@ -301,7 +327,7 @@ isOneToOne: true
                            }
           }
           Enums: {
-            "app_role": "admin"|"director"|"sale_leader"|"sale"|"marketing","consult_status": "moi"|"da_goi"|"dang_tu_van"|"da_bao_gia"|"hen_lai"|"chot"|"khong_tiem_nang","legal_basis": "consent"|"contract","potential_level": "cao"|"trung_binh"|"thap"
+            "activity_type": "ghi_chu"|"cuoc_goi"|"gap_mat"|"email"|"tin_nhan"|"khac","app_role": "admin"|"director"|"sale_leader"|"sale"|"marketing","consult_status": "moi"|"da_goi"|"dang_tu_van"|"da_bao_gia"|"hen_lai"|"chot"|"khong_tiem_nang","legal_basis": "consent"|"contract","potential_level": "cao"|"trung_binh"|"thap"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -417,7 +443,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "app_role": ["admin", "director", "sale_leader", "sale", "marketing"],"consult_status": ["moi", "da_goi", "dang_tu_van", "da_bao_gia", "hen_lai", "chot", "khong_tiem_nang"],"legal_basis": ["consent", "contract"],"potential_level": ["cao", "trung_binh", "thap"]
+            "activity_type": ["ghi_chu", "cuoc_goi", "gap_mat", "email", "tin_nhan", "khac"],"app_role": ["admin", "director", "sale_leader", "sale", "marketing"],"consult_status": ["moi", "da_goi", "dang_tu_van", "da_bao_gia", "hen_lai", "chot", "khong_tiem_nang"],"legal_basis": ["consent", "contract"],"potential_level": ["cao", "trung_binh", "thap"]
           }
         }
 } as const

@@ -99,6 +99,21 @@ Không ai sửa `customers.owner_id` trực tiếp. Mọi thay đổi đi qua 2 
 - Quy trình nghỉ việc: admin khóa tài khoản (`admin_set_user_active`) → admin/leader gọi `handover_user_customers` chuyển khách về leader → leader giao lại bằng `transfer_customer`.
 - Đổi người phụ trách **không** đổi người được ghi doanh số của deal đã chốt (sẽ làm ở module deals).
 
+## T5: Ghi chú tư vấn & hoạt động (`activities`)
+
+| Thao tác | Chưa đăng nhập | sale | sale_leader | marketing | director | admin |
+|---|---|---|---|---|---|---|
+| Xem | ✗ | hoạt động của khách đang thuộc mình | hoạt động của khách trong phạm vi + kho | ✗ (0 dòng) | tất cả khách chưa xóa | tất cả |
+| Thêm | ✗ | khách của mình | khách trong phạm vi + kho | ✗ | ✗ (chỉ xem) | mọi khách chưa xóa mềm |
+| Sửa / xóa | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ (bất biến, chặn bằng trigger với mọi role) |
+
+- Ghi sai thì thêm **ghi chú đính chính** (`corrects_activity_id` trỏ về ghi chú cũ của cùng khách). Ghi chú cũ giữ nguyên.
+- Người viết (`created_by`) và thời điểm ghi (`created_at`) do trigger đặt, người dùng không tự đặt được.
+- `occurred_at`: thời điểm hoạt động diễn ra, cho phép ghi bù quá khứ, chặn tương lai.
+- Mỗi hoạt động mới cập nhật `customers.last_activity_at` = thời điểm ghi lên CRM (dùng cho cảnh báo ở T6).
+- Khách chuyển sang sale mới: sale mới thấy toàn bộ lịch sử chăm sóc cũ; sale cũ không còn thấy.
+- Nội dung ghi chú là dữ liệu cá nhân (🔒 5): không đưa vào `audit_log`, không log.
+
 ## Chưa làm (task sau)
 
 - Tạo/mời người dùng và chặn đăng nhập ở tầng Auth khi khóa tài khoản: cần Edge Function dùng service role (vùng 🔒 1), sẽ trình duyệt riêng.
