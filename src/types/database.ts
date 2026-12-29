@@ -59,6 +59,38 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"ownership_history": {
+                  Row: {
+                    "action": string,"created_at": string,"created_by": string | null,"customer_id": string,"from_owner_id": string | null,"id": string,"reason": string,"to_owner_id": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"created_at"?: string,"created_by"?: string | null,"customer_id": string,"from_owner_id"?: string | null,"id"?: string,"reason": string,"to_owner_id"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "action"?: string,"created_at"?: string,"created_by"?: string | null,"customer_id"?: string,"from_owner_id"?: string | null,"id"?: string,"reason"?: string,"to_owner_id"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ownership_history_customer_id_fkey"
+      columns: ["customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ownership_history_from_owner_id_fkey"
+      columns: ["from_owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ownership_history_to_owner_id_fkey"
+      columns: ["to_owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "created_at": string,"created_by": string | null,"deactivated_at": string | null,"email": string,"full_name": string,"id": string,"is_active": boolean,"updated_at": string
@@ -174,17 +206,26 @@ isOneToOne: true
 "admin_set_user_role":
 { Args: { "p_reason"?: string,"p_role": Database["public"]['Enums']["app_role"],"p_user_id": string }; Returns: undefined
                            },
+"apply_owner_change":
+{ Args: { "p_action": string,"p_customer_id": string,"p_from": string,"p_reason": string,"p_to": string }; Returns: undefined
+                           },
 "assert_admin_caller":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
 "current_app_role":
 { Args: Record<PropertyKey, never>; Returns: Database["public"]['Enums']["app_role"]
                            },
+"handover_user_customers":
+{ Args: { "p_from_user_id": string,"p_reason": string,"p_to_user_id": string }; Returns: number
+                           },
 "has_any_role":
 { Args: { "p_roles": (Database["public"]['Enums']["app_role"])[] }; Returns: boolean
                            },
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"is_assignable_owner":
+{ Args: { "p_user_id": string }; Returns: boolean
                            },
 "is_leader_of":
 { Args: { "p_user_id": string }; Returns: boolean
@@ -251,6 +292,9 @@ isOneToOne: true
       } },
 "soft_delete_customer":
 { Args: { "p_customer_id": string,"p_reason": string }; Returns: undefined
+                           },
+"transfer_customer":
+{ Args: { "p_customer_id": string,"p_new_owner_id": string,"p_reason": string }; Returns: undefined
                            },
 "vn_unaccent":
 { Args: { "p_text": string }; Returns: string
