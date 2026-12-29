@@ -59,3 +59,27 @@ where t.name = 'Sale chung';
 update public.profiles
 set is_active = false, deactivated_at = now()
 where id = '10000000-0000-4000-8000-000000000007';
+
+-- 5. Khách hàng giả (T3). SĐT dải 0900 000 1xx và email @example.com đều là dữ liệu giả.
+--    sale1: 10 khách, sale2: 10, sale3 (đã nghỉ): 4, kho chưa giao: 6.
+insert into public.customers (
+  full_name, phone, email, company_name, province, source_id, consult_status, potential_level, owner_id
+)
+select
+  (array['Nguyễn', 'Trần', 'Lê', 'Phạm', 'Hoàng', 'Vũ', 'Đặng', 'Bùi'])[1 + (i % 8)] || ' '
+    || (array['Văn', 'Thị', 'Minh', 'Thu', 'Đức', 'Ngọc'])[1 + (i % 6)] || ' '
+    || (array['An', 'Bình', 'Châu', 'Dũng', 'Giang', 'Hà', 'Khánh', 'Linh', 'Nam', 'Phương'])[1 + (i % 10)],
+  '0900 000 ' || (100 + i)::text,
+  'khach' || i || '@example.com',
+  'Công ty Demo ' || i,
+  (array['Hà Nội', 'TP. Hồ Chí Minh', 'Đà Nẵng', 'Hải Phòng', 'Cần Thơ'])[1 + (i % 5)],
+  (select id from public.lead_sources order by sort_order offset (i % 9) limit 1),
+  (enum_range(null::public.consult_status))[1 + (i % 7)],
+  (enum_range(null::public.potential_level))[1 + (i % 3)],
+  case
+    when i <= 10 then '10000000-0000-4000-8000-000000000004'::uuid
+    when i <= 20 then '10000000-0000-4000-8000-000000000005'::uuid
+    when i <= 24 then '10000000-0000-4000-8000-000000000007'::uuid
+    else null
+  end
+from generate_series(1, 30) as i;
