@@ -40,3 +40,6 @@ dumps/
 
 # Vercel
 .vercel
+
+# Hướng dẫn cho AI agent — chỉ giữ ở máy local, không đưa lên GitHub
+CLAUDE.md
