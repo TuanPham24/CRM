@@ -62,13 +62,16 @@ describe('App', () => {
     expect(await screen.findByText('Email hoặc mật khẩu không đúng')).toBeInTheDocument()
   })
 
-  it('đã đăng nhập thì hiện tên và vai trò', async () => {
+  it('marketing đăng nhập: thấy lời chào, không có menu và trang khách hàng', async () => {
     mocks.getSession.mockResolvedValue({ data: { session } })
-    mocks.rpc.mockResolvedValue({ data: 'director', error: null })
-    mocks.profile.mockResolvedValue({ data: { full_name: 'Giám Đốc Test' }, error: null })
+    mocks.rpc.mockResolvedValue({ data: 'marketing', error: null })
+    mocks.profile.mockResolvedValue({ data: { full_name: 'Marketing Test' }, error: null })
+    window.history.pushState({}, '', '/khach-hang')
     renderApp()
-    expect(await screen.findByRole('heading', { name: 'Xin chào, Giám Đốc Test' })).toBeInTheDocument()
-    expect(screen.getByText(/vai trò Ban giám đốc/)).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Xin chào, Marketing Test' })).toBeInTheDocument()
+    expect(screen.getByText(/vai trò Marketing/)).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Khách hàng' })).not.toBeInTheDocument()
+    expect(window.location.pathname).toBe('/')
   })
 
   it('tài khoản bị khóa (không có vai trò) thì không vào được hệ thống', async () => {

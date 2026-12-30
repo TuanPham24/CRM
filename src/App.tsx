@@ -1,10 +1,14 @@
+import type { ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { BrowserRouter, Route, Routes } from 'react-router'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { AppShell } from '@/components/layout/AppShell'
 import { Toaster } from '@/components/ui/sonner'
 import { AuthProvider } from '@/features/auth/AuthProvider'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { RequireAuth } from '@/features/auth/RequireAuth'
+import { useCurrentUser } from '@/features/auth/auth-context'
+import { can } from '@/features/auth/permissions'
+import { CustomersPage } from '@/features/customers/CustomersPage'
 import { HomePage } from '@/features/home/HomePage'
 
 function createQueryClient() {
@@ -13,6 +17,26 @@ function createQueryClient() {
       queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false },
     },
   })
+}
+
+/** Trang chủ: người xem được khách thì vào thẳng danh sách khách. */
+function IndexRoute() {
+  const user = useCurrentUser()
+  return can.viewCustomers(user.role) ? <Navigate to="/khach-hang" replace /> : <HomePage />
+}
+
+/** Chặn vào trang khi vai trò không có quyền (dữ liệu vẫn do RLS bảo vệ). */
+function RoleGate({ allowed, children }: { allowed: boolean; children: ReactNode }) {
+  return allowed ? children : <Navigate to="/" replace />
+}
+
+function CustomersRoute() {
+  const user = useCurrentUser()
+  return (
+    <RoleGate allowed={can.viewCustomers(user.role)}>
+      <CustomersPage />
+    </RoleGate>
+  )
 }
 
 function NotFoundPage() {
@@ -34,7 +58,8 @@ export function AppRoutes() {
           </RequireAuth>
         }
       >
-        <Route index element={<HomePage />} />
+        <Route index element={<IndexRoute />} />
+        <Route path="khach-hang" element={<CustomersRoute />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
