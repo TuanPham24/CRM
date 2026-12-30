@@ -32,15 +32,17 @@ Ghi lại **Project ref** (chuỗi trong URL `https://supabase.com/dashboard/pro
 
 ```powershell
 npx.cmd supabase link --project-ref <ref>
-npx.cmd supabase db push --dry-run      # xem trước danh sách migration sẽ áp
-npx.cmd supabase db push
+npx.cmd supabase db push --remote --dry-run   # xem trước (thiếu --remote là chạy vào DB local)
+npx.cmd supabase db push --remote
 ```
 
-- `db push` chỉ áp file trong `supabase/migrations/` (10 file, từ `20261229085808_auth_roles_teams.sql` tới
+- `db push` chỉ áp file trong `supabase/migrations/` (9 file, từ `20261229085808_auth_roles_teams.sql` tới
   `20261230075716_revenue_month_open_period.sql`). **Không** dùng `--include-seed`: `seed.sql` là dữ liệu giả cho local.
 - Danh mục nguồn khách (`lead_sources`) và dịch vụ (`deal_services`) được tạo sẵn trong migration.
 
-Kiểm tra: Dashboard → **Advisors → Security Advisor** không báo bảng thiếu RLS.
+Kiểm tra: Dashboard → **Advisors → Security Advisor** phải có 0 Errors. Các Warning "Signed-In Users Can Execute
+SECURITY DEFINER Function" cho hàm của CRM là đúng thiết kế (hàm tự kiểm tra quyền, có test pgTAP); "Leaked Password
+Protection" chỉ bật được ở gói Pro.
 
 ## 3. Mở schema `reporting` cho API (bắt buộc, làm SAU bước 2)
 
