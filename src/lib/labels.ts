@@ -7,6 +7,7 @@ export type ConsultStatus = Enums['consult_status']
 export type PotentialLevel = Enums['potential_level']
 export type ActivityType = Enums['activity_type']
 export type DealStage = Enums['deal_stage']
+export type DealLostReason = Enums['deal_lost_reason']
 
 export const ROLE_LABELS: Record<AppRole, string> = {
   admin: 'Quản trị',
@@ -49,6 +50,22 @@ export const DEAL_STAGE_LABELS: Record<DealStage, string> = {
   cho_duyet: 'Chờ duyệt',
   thang: 'Thắng',
   thua: 'Thua',
+}
+
+export const DEAL_LOST_REASON_LABELS: Record<DealLostReason, string> = {
+  gia_cao: 'Giá cao',
+  chon_doi_thu: 'Chọn đối thủ',
+  het_nhu_cau: 'Hết nhu cầu',
+  khong_lien_lac: 'Không liên lạc được',
+  khac: 'Khác',
+}
+
+/** Giai đoạn sale tự chuyển qua lại được (trước khi báo Thắng/Thua). */
+export const OPEN_DEAL_STAGES = ['moi', 'dang_tu_van', 'da_bao_gia', 'dam_phan'] as const satisfies readonly DealStage[]
+export type OpenDealStage = (typeof OPEN_DEAL_STAGES)[number]
+
+export function isOpenDealStage(stage: DealStage): stage is OpenDealStage {
+  return (OPEN_DEAL_STAGES as readonly DealStage[]).includes(stage)
 }
 
 /** Danh sách [giá trị, nhãn] theo đúng thứ tự khai báo, dùng cho ô chọn. */

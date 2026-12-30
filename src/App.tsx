@@ -10,6 +10,7 @@ import { useCurrentUser } from '@/features/auth/auth-context'
 import { can } from '@/features/auth/permissions'
 import { CustomerDetailPage } from '@/features/customers/CustomerDetailPage'
 import { CustomersPage } from '@/features/customers/CustomersPage'
+import { DealsPage } from '@/features/deals/DealsPage'
 import { HomePage } from '@/features/home/HomePage'
 
 function createQueryClient() {
@@ -40,6 +41,15 @@ function CustomersRoute({ detail = false }: { detail?: boolean }) {
   )
 }
 
+function DealsRoute() {
+  const user = useCurrentUser()
+  return (
+    <RoleGate allowed={can.viewDeals(user.role)}>
+      <DealsPage />
+    </RoleGate>
+  )
+}
+
 function NotFoundPage() {
   return (
     <div className="flex min-h-[50vh] items-center justify-center">
@@ -62,6 +72,7 @@ export function AppRoutes() {
         <Route index element={<IndexRoute />} />
         <Route path="khach-hang" element={<CustomersRoute />} />
         <Route path="khach-hang/:id" element={<CustomersRoute detail />} />
+        <Route path="deal" element={<DealsRoute />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

@@ -17,7 +17,10 @@ import { cn } from '@/lib/utils'
 type NavItem = { to: string; label: string; visible: (role: AppRole | null) => boolean }
 
 /** Menu theo vai trò. Thêm mục mới khi làm các màn hình deal, báo cáo, quản trị. */
-const NAV_ITEMS: NavItem[] = [{ to: '/khach-hang', label: 'Khách hàng', visible: can.viewCustomers }]
+const NAV_ITEMS: NavItem[] = [
+  { to: '/khach-hang', label: 'Khách hàng', visible: can.viewCustomers },
+  { to: '/deal', label: 'Deal', visible: can.viewDeals },
+]
 
 export function AppShell() {
   const { signOut } = useAuth()

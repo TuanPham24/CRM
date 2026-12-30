@@ -1,4 +1,4 @@
-import { ArrowLeft, Pencil, UserRoundCog } from 'lucide-react'
+import { ArrowLeft, Pencil, Plus, UserRoundCog } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -9,9 +9,12 @@ import { ActivityTimeline } from '@/features/activities/ActivityTimeline'
 import { can } from '@/features/auth/permissions'
 import { useCurrentUser } from '@/features/auth/auth-context'
 import { useCustomerDeals } from '@/features/deals/api'
+import { DealActions, DealStageBadge } from '@/features/deals/DealActions'
+import { DealFormDialog } from '@/features/deals/DealFormDialog'
+import { formatMonth } from '@/features/deals/schema'
 import { toUserMessage } from '@/lib/errors'
 import { formatDate, formatDateTime, formatVnd } from '@/lib/format'
-import { DEAL_STAGE_LABELS, POTENTIAL_LEVEL_LABELS } from '@/lib/labels'
+import { POTENTIAL_LEVEL_LABELS } from '@/lib/labels'
 import { formatPhone } from '@/lib/phone'
 import { useCustomer, type CustomerDetail } from './api'
 import { ConsultStatusBadge } from './customer-cells'
@@ -59,12 +62,19 @@ function CustomerDeals({ customerId }: { customerId: string }) {
           <div className="min-w-0">
             <div className="truncate font-medium">{d.title}</div>
             <div className="text-xs text-muted-foreground">
-              {d.contract_signed_date ? `Ký ngày ${formatDate(d.contract_signed_date)}` : `Cập nhật ${formatDate(d.updated_at)}`}
+              {d.contract_signed_date
+                ? `Ký ngày ${formatDate(d.contract_signed_date)}${
+                    d.revenue_month && d.revenue_month !== `${d.contract_signed_date.slice(0, 7)}-01`
+                      ? ` · ghi số tháng ${formatMonth(d.revenue_month)}`
+                      : ''
+                  }`
+                : `Cập nhật ${formatDate(d.updated_at)}`}
             </div>
           </div>
           <div className="flex items-center gap-2">
             <span className="tabular-nums">{formatVnd(d.amount)}</span>
-            <Badge variant={d.stage === 'thang' ? 'default' : 'secondary'}>{DEAL_STAGE_LABELS[d.stage]}</Badge>
+            <DealStageBadge stage={d.stage} />
+            <DealActions deal={d} />
           </div>
         </li>
       ))}
@@ -81,6 +91,7 @@ export function CustomerDetailPage() {
   const query = useCustomer(id)
   const [editOpen, setEditOpen] = useState(false)
   const [transferOpen, setTransferOpen] = useState(false)
+  const [dealOpen, setDealOpen] = useState(false)
 
   const back = (
     <Button variant="ghost" size="sm" asChild className="-ml-2">
@@ -107,6 +118,9 @@ export function CustomerDetailPage() {
 
   const c = query.data
   const canEdit = can.editCustomers(user.role)
+  // Deal chỉ tạo được cho khách đã có người phụ trách (DB kiểm tra lại).
+  const canCreateDeal =
+    can.editDeals(user.role) && c.owner_id != null && (user.role !== 'sale' || c.owner_id === user.id)
   const transferMode = can.transferCustomer(user.role)
     ? 'transfer'
     : can.returnCustomer(user.role) && c.owner_id === user.id
@@ -187,8 +201,14 @@ export function CustomerDetailPage() {
             </CardContent>
           </Card>
           <Card>
-            <CardHeader>
+            <CardHeader className="flex flex-row items-center justify-between gap-2">
               <CardTitle className="text-base">Deal</CardTitle>
+              {canCreateDeal && (
+                <Button size="sm" variant="outline" onClick={() => setDealOpen(true)}>
+                  <Plus className="size-4" />
+                  Tạo deal
+                </Button>
+              )}
             </CardHeader>
             <CardContent>
               <CustomerDeals customerId={c.id} />
@@ -214,6 +234,9 @@ export function CustomerDetailPage() {
           customerId={c.id}
           initialValues={toFormValues(c)}
         />
+      )}
+      {canCreateDeal && (
+        <DealFormDialog mode="create" customerId={c.id} open={dealOpen} onOpenChange={setDealOpen} />
       )}
       {transferMode && (
         <TransferDialog

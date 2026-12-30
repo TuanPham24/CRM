@@ -19,4 +19,31 @@ export const can = {
   transferCustomer: (role: Role) => has(role, ['admin', 'sale_leader']),
   /** Sale trả khách của mình về kho. */
   returnCustomer: (role: Role) => has(role, ['sale']),
+  /** Xem danh sách deal (RLS lọc theo phạm vi). */
+  viewDeals: (role: Role) => has(role, ['admin', 'director', 'sale_leader', 'sale']),
+  /** Tạo / sửa deal đang mở, báo Thắng / Thua. */
+  editDeals: (role: Role) => has(role, ['admin', 'sale_leader', 'sale']),
+  /** Duyệt / từ chối deal chờ duyệt. */
+  approveDeals: (role: Role) => has(role, ['admin', 'sale_leader']),
+}
+
+type DealRef = { stage: string; owner_id: string | null }
+
+/** Thao tác hiển thị cho 1 deal (DB vẫn kiểm tra lại quyền khi thực hiện). */
+export function dealActions(user: { id: string; role: Role }, deal: DealRef) {
+  const open = ['moi', 'dang_tu_van', 'da_bao_gia', 'dam_phan'].includes(deal.stage)
+  const mine = deal.owner_id != null && deal.owner_id === user.id
+  const canWork =
+    can.editDeals(user.role) && (user.role === 'admin' || user.role === 'sale_leader' || mine)
+  const canDecide =
+    deal.stage === 'cho_duyet' &&
+    can.approveDeals(user.role) &&
+    // Leader không tự duyệt deal của chính mình (admin duyệt).
+    (user.role === 'admin' || !mine)
+  return {
+    edit: open && canWork,
+    won: open && canWork && deal.owner_id != null,
+    lost: open && canWork,
+    approve: canDecide,
+  }
 }
