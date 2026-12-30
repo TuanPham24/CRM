@@ -397,6 +397,9 @@ isOneToOne: true
               "alert_type": string,"customer_id": string,"owner_id": string,"since": string,"working_days": number
             }[]
                            },
+"led_member_ids":
+{ Args: Record<PropertyKey, never>; Returns: (string)[]
+                           },
 "lock_deal_row":
 { Args: { "p_deal_id": string }; Returns: {
               "amount": number | null,

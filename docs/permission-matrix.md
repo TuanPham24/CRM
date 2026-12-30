@@ -199,6 +199,17 @@ Doanh số dùng đúng công thức T7: `deals.amount` của deal **Thắng**, 
 - `reporting.source_performance` (marketing): theo tháng khách được tạo, đếm số lead, số khách có deal Thắng, tổng doanh số của nhóm khách đó. Nhóm dưới 5 khách gộp vào **"Khác"**. Không trả id, tên hay SĐT khách. Marketing vẫn không có quyền đọc bảng `customers` / `deals`.
 - Schema `reporting` phải được thêm vào **Exposed schemas** của API (local: `supabase/config.jsonc`; staging/production: Dashboard → Settings → API) **sau khi** đã áp migration, nếu không PostgREST không khởi động được. Frontend gọi với header `Content-Profile: reporting` (supabase-js: `supabase.schema('reporting').rpc(...)`).
 
+## T9: Tăng tốc RLS phạm vi leader (30/12/2026)
+
+**Không đổi quyền**, chỉ đổi cách tính để nhanh hơn.
+
+- Hàm `led_member_ids()` (SECURITY DEFINER, chỉ `authenticated`): mảng id thành viên các nhóm người gọi làm leader; rỗng nếu không phải `sale_leader` đang hoạt động. `x ∈ led_member_ids()` ⇔ `is_leader_of(x)`.
+- Policy `customers_select`, `customers_update`, `deals_select` dùng `owner_id = any ((select led_member_ids())::uuid[])` thay vì gọi `is_leader_of(owner_id)` cho từng dòng. Postgres tính mảng một lần cho cả truy vấn.
+- Các hàm kiểm tra 1 dòng (`transfer_customer`, `can_work_on_owner`, `can_approve_deal_of`, policy insert) giữ nguyên `is_leader_of`.
+- Đo với 5.000 khách giả (local): leader tải trang danh sách **1.251 ms → 18 ms**; tìm kiếm 861 ms → 203 ms. Sale/director không đổi.
+- Test: `09_leader_scope_perf.test.sql` (24 test). 17 test phạm vi quyền đã chạy pass trên policy **cũ** trước khi áp migration, rồi pass lại trên policy mới.
+- Rollback: tạo migration mới khôi phục 3 policy theo định nghĩa trong `20261229094049_customers.sql` và `20261229162738_deals.sql`; không đụng dữ liệu.
+
 ## Chưa làm (task sau)
 
 - Tạo/mời người dùng và chặn đăng nhập ở tầng Auth khi khóa tài khoản: cần Edge Function dùng service role (vùng 🔒 1), sẽ trình duyệt riêng.
