@@ -177,16 +177,16 @@ Ví dụ: 50.000.000 − 5.000.000 = **45.000.000** (doanh số); VAT 10% = 4.50
 ### Ghi nhận doanh số (cách C, đã chốt 29/12/2026)
 
 - Duyệt Thắng: `credited_to` = người phụ trách deal lúc đó, `credited_at` = lúc duyệt. Không đổi khi chuyển khách.
-- **Tháng ghi doanh số = tháng của `contract_signed_date`** (ngày ký hợp đồng). Sale nhập khi báo Thắng, leader xác nhận hoặc sửa khi duyệt.
-- Ngày ký không được ở tương lai, không được thuộc tháng đã khóa (`period_locks`).
-- Tháng đã khóa: không báo Thắng, duyệt, sửa hay xóa deal thắng thuộc tháng đó. Admin muốn điều chỉnh phải mở khóa (có lý do, ghi `audit_log`).
+- Ngày ký hợp đồng (`contract_signed_date`): sale nhập khi báo Thắng, leader xác nhận hoặc sửa khi duyệt. Không được ở tương lai.
+- **Tháng ghi doanh số = `revenue_month`** (đổi ở T11, xem dưới): bằng tháng ký nếu tháng đó chưa khóa sổ, ngược lại là tháng đầu tiên còn mở.
+- Tháng đã khóa (`period_locks`): không sửa hay xóa deal thắng **ghi số vào** tháng đó. Admin muốn điều chỉnh phải mở khóa (có lý do, ghi `audit_log`).
 - Deal `Chờ duyệt` / `Thắng` / `Thua` **không** chuyển theo khách. Deal đang mở chuyển sang người phụ trách mới.
 - Duyệt Thắng thì khách tự chuyển trạng thái `Chốt`.
 - Lịch sử giai đoạn: `deal_stage_history` (chỉ được thêm). Thay đổi giá trị, giai đoạn, người phụ trách, ngày ký, xóa: `audit_log`.
 
 ## T8: Báo cáo doanh số & xếp hạng
 
-Doanh số dùng đúng công thức T7: `deals.amount` của deal **Thắng**, chưa xóa mềm, ghi cho `credited_to`, theo tháng của `contract_signed_date`. Không tính deal chờ duyệt, thua, đã xóa.
+Doanh số dùng đúng công thức T7: `deals.amount` của deal **Thắng**, chưa xóa mềm, ghi cho `credited_to`, theo tháng `revenue_month` (T11). Không tính deal chờ duyệt, thua, đã xóa.
 
 | Hàm | Chưa đăng nhập | sale | sale_leader | marketing | director | admin |
 |---|---|---|---|---|---|---|
@@ -209,6 +209,22 @@ Doanh số dùng đúng công thức T7: `deals.amount` của deal **Thắng**, 
 - Đo với 5.000 khách giả (local): leader tải trang danh sách **1.251 ms → 18 ms**; tìm kiếm 861 ms → 203 ms. Sale/director không đổi.
 - Test: `09_leader_scope_perf.test.sql` (24 test). 17 test phạm vi quyền đã chạy pass trên policy **cũ** trước khi áp migration, rồi pass lại trên policy mới.
 - Rollback: tạo migration mới khôi phục 3 policy theo định nghĩa trong `20261229094049_customers.sql` và `20261229162738_deals.sql`; không đụng dữ liệu.
+
+## T11: Tháng ghi nhận doanh số khi tháng ký đã khóa sổ (chốt 30/12/2026, cách B)
+
+Tình huống: hợp đồng ký 28/01, admin đã khóa tháng 01 để tính lương, 10/02 sale mới báo Thắng.
+
+- Deal ký vào tháng đã khóa **vẫn báo Thắng và duyệt được**. Ngày ký giữ nguyên ngày thật (28/01).
+- Doanh số ghi vào **tháng đầu tiên còn mở** kể từ tháng ký (ví dụ tháng 02), lưu ở cột `deals.revenue_month`. Người được ghi số không đổi (`credited_to` = người phụ trách lúc duyệt).
+- Số liệu và xếp hạng của tháng đã khóa **không bao giờ thay đổi**, nên bảng lương đã chốt không phải tính lại.
+- Hàm `revenue_month_for(ngày)` (chỉ `authenticated`): cho biết deal ký ngày đó sẽ ghi số tháng nào, dùng để giao diện báo trước cho sale/leader.
+- `revenue_month` chỉ do hàm duyệt / hàm admin đặt, người dùng không sửa trực tiếp qua API. Ràng buộc: là ngày đầu tháng, không trước tháng ký, deal Thắng bắt buộc có.
+- Admin sửa deal thắng (`admin_adjust_won_deal`): tháng đang ghi số phải còn mở. Đổi ngày ký thì tính lại tháng ghi số; giữ ngày ký thì giữ tháng.
+- Xóa mềm deal thắng: theo tháng ghi số (`revenue_month`) chưa khóa.
+- `audit_log` ghi `revenue_month`; khi duyệt mà tháng ký đã khóa, lý do ghi rõ "ghi doanh số tháng MM/YYYY".
+- `revenue_summary`, `my_revenue_rank` lọc theo `revenue_month`. Deal thắng cũ (chỉ có ở local/seed) được điền `revenue_month` = tháng ký.
+- Test: `10_revenue_month.test.sql` (24 test). Hai test của T7 đổi theo quy tắc mới: "ngày ký vào tháng đã khóa bị chặn" thay bằng kiểm tra ghi sang tháng mở.
+- Báo cáo marketing (`reporting.source_performance`) không đổi: vẫn tính theo tháng khách được tạo.
 
 ## Chưa làm (task sau)
 

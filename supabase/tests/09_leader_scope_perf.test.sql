@@ -75,11 +75,11 @@ update public.customers set deleted_at = now() where id = '49000000-0000-4000-80
 -- Deal: sa1 đã thắng (credited_to = sa1) nhưng khách đã chuyển sang s0 (ngoài nhóm).
 -- Tắt trigger khi dựng dữ liệu để đặt thẳng trạng thái Thắng.
 set local session_replication_role = replica;
-insert into public.deals (id, customer_id, title, stage, list_amount, owner_id, credited_to, credited_at, contract_signed_date, approved_at, approved_by) values
+insert into public.deals (id, customer_id, title, stage, list_amount, owner_id, credited_to, credited_at, contract_signed_date, revenue_month, approved_at, approved_by) values
   ('59000000-0000-4000-8000-000000000001', '49000000-0000-4000-8000-0000000000e0', 'Deal sa1 thắng, khách đã chuyển', 'thang', 1000000,
-   '29000000-0000-4000-8000-0000000000a1', '29000000-0000-4000-8000-0000000000a1', now(), current_date, now(), '29000000-0000-4000-8000-0000000000a0'),
+   '29000000-0000-4000-8000-0000000000a1', '29000000-0000-4000-8000-0000000000a1', now(), current_date, date_trunc('month', current_date)::date, now(), '29000000-0000-4000-8000-0000000000a0'),
   ('59000000-0000-4000-8000-000000000002', '49000000-0000-4000-8000-0000000000e0', 'Deal của s0', 'moi', 1000000,
-   '29000000-0000-4000-8000-0000000000e0', null, null, null, null, null);
+   '29000000-0000-4000-8000-0000000000e0', null, null, null, null, null, null);
 set local session_replication_role = origin;
 
 -- ---------------------------------------------------------------------------

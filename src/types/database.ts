@@ -107,14 +107,14 @@ isOneToOne: false
                   ]
                 },"deals": {
                   Row: {
-                    "amount": number | null,"approved_at": string | null,"approved_by": string | null,"contract_signed_date": string | null,"created_at": string,"created_by": string | null,"credited_at": string | null,"credited_to": string | null,"customer_id": string,"deleted_at": string | null,"deleted_by": string | null,"discount_amount": number,"expected_close_date": string | null,"id": string,"list_amount": number,"lost_at": string | null,"lost_note": string | null,"lost_reason": Database["public"]['Enums']["deal_lost_reason"] | null,"owner_id": string | null,"service_id": string | null,"stage": Database["public"]['Enums']["deal_stage"],"submitted_at": string | null,"submitted_by": string | null,"title": string,"total_amount": number | null,"updated_at": string,"updated_by": string | null,"vat_amount": number | null,"vat_rate_percent": number
+                    "amount": number | null,"approved_at": string | null,"approved_by": string | null,"contract_signed_date": string | null,"created_at": string,"created_by": string | null,"credited_at": string | null,"credited_to": string | null,"customer_id": string,"deleted_at": string | null,"deleted_by": string | null,"discount_amount": number,"expected_close_date": string | null,"id": string,"list_amount": number,"lost_at": string | null,"lost_note": string | null,"lost_reason": Database["public"]['Enums']["deal_lost_reason"] | null,"owner_id": string | null,"revenue_month": string | null,"service_id": string | null,"stage": Database["public"]['Enums']["deal_stage"],"submitted_at": string | null,"submitted_by": string | null,"title": string,"total_amount": number | null,"updated_at": string,"updated_by": string | null,"vat_amount": number | null,"vat_rate_percent": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount"?: never,"approved_at"?: string | null,"approved_by"?: string | null,"contract_signed_date"?: string | null,"created_at"?: string,"created_by"?: string | null,"credited_at"?: string | null,"credited_to"?: string | null,"customer_id": string,"deleted_at"?: string | null,"deleted_by"?: string | null,"discount_amount"?: number,"expected_close_date"?: string | null,"id"?: string,"list_amount"?: number,"lost_at"?: string | null,"lost_note"?: string | null,"lost_reason"?: Database["public"]['Enums']["deal_lost_reason"] | null,"owner_id"?: string | null,"service_id"?: string | null,"stage"?: Database["public"]['Enums']["deal_stage"],"submitted_at"?: string | null,"submitted_by"?: string | null,"title": string,"total_amount"?: never,"updated_at"?: string,"updated_by"?: string | null,"vat_amount"?: never,"vat_rate_percent"?: number
+                    "amount"?: never,"approved_at"?: string | null,"approved_by"?: string | null,"contract_signed_date"?: string | null,"created_at"?: string,"created_by"?: string | null,"credited_at"?: string | null,"credited_to"?: string | null,"customer_id": string,"deleted_at"?: string | null,"deleted_by"?: string | null,"discount_amount"?: number,"expected_close_date"?: string | null,"id"?: string,"list_amount"?: number,"lost_at"?: string | null,"lost_note"?: string | null,"lost_reason"?: Database["public"]['Enums']["deal_lost_reason"] | null,"owner_id"?: string | null,"revenue_month"?: string | null,"service_id"?: string | null,"stage"?: Database["public"]['Enums']["deal_stage"],"submitted_at"?: string | null,"submitted_by"?: string | null,"title": string,"total_amount"?: never,"updated_at"?: string,"updated_by"?: string | null,"vat_amount"?: never,"vat_rate_percent"?: number
                   }
                   Update: {
-                    "amount"?: never,"approved_at"?: string | null,"approved_by"?: string | null,"contract_signed_date"?: string | null,"created_at"?: string,"created_by"?: string | null,"credited_at"?: string | null,"credited_to"?: string | null,"customer_id"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"discount_amount"?: number,"expected_close_date"?: string | null,"id"?: string,"list_amount"?: number,"lost_at"?: string | null,"lost_note"?: string | null,"lost_reason"?: Database["public"]['Enums']["deal_lost_reason"] | null,"owner_id"?: string | null,"service_id"?: string | null,"stage"?: Database["public"]['Enums']["deal_stage"],"submitted_at"?: string | null,"submitted_by"?: string | null,"title"?: string,"total_amount"?: never,"updated_at"?: string,"updated_by"?: string | null,"vat_amount"?: never,"vat_rate_percent"?: number
+                    "amount"?: never,"approved_at"?: string | null,"approved_by"?: string | null,"contract_signed_date"?: string | null,"created_at"?: string,"created_by"?: string | null,"credited_at"?: string | null,"credited_to"?: string | null,"customer_id"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"discount_amount"?: number,"expected_close_date"?: string | null,"id"?: string,"list_amount"?: number,"lost_at"?: string | null,"lost_note"?: string | null,"lost_reason"?: Database["public"]['Enums']["deal_lost_reason"] | null,"owner_id"?: string | null,"revenue_month"?: string | null,"service_id"?: string | null,"stage"?: Database["public"]['Enums']["deal_stage"],"submitted_at"?: string | null,"submitted_by"?: string | null,"title"?: string,"total_amount"?: never,"updated_at"?: string,"updated_by"?: string | null,"vat_amount"?: never,"vat_rate_percent"?: number
                   }
                   Relationships: [
                     {
@@ -421,6 +421,7 @@ isOneToOne: true
 "lost_note": string | null,
 "lost_reason": Database["public"]['Enums']["deal_lost_reason"] | null,
 "owner_id": string | null,
+"revenue_month": string | null,
 "service_id": string | null,
 "stage": Database["public"]['Enums']["deal_stage"],
 "submitted_at": string | null,
@@ -466,6 +467,9 @@ isOneToOne: true
                            },
 "restore_customer":
 { Args: { "p_customer_id": string,"p_reason": string }; Returns: undefined
+                           },
+"revenue_month_for":
+{ Args: { "p_date": string }; Returns: string
                            },
 "revenue_summary":
 { Args: { "p_from": string,"p_to": string }; Returns: {
