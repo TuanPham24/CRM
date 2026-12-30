@@ -8,6 +8,7 @@ import { LoginPage } from '@/features/auth/LoginPage'
 import { RequireAuth } from '@/features/auth/RequireAuth'
 import { useCurrentUser } from '@/features/auth/auth-context'
 import { can } from '@/features/auth/permissions'
+import { AdminPage } from '@/features/admin/AdminPage'
 import { CustomerDetailPage } from '@/features/customers/CustomerDetailPage'
 import { CustomersPage } from '@/features/customers/CustomersPage'
 import { DealsPage } from '@/features/deals/DealsPage'
@@ -70,6 +71,15 @@ function LeadAlertsRoute() {
   )
 }
 
+function AdminRoute() {
+  const user = useCurrentUser()
+  return (
+    <RoleGate allowed={can.manageSystem(user.role)}>
+      <AdminPage />
+    </RoleGate>
+  )
+}
+
 function NotFoundPage() {
   return (
     <div className="flex min-h-[50vh] items-center justify-center">
@@ -95,6 +105,7 @@ export function AppRoutes() {
         <Route path="deal" element={<DealsRoute />} />
         <Route path="bao-cao" element={<ReportsRoute />} />
         <Route path="canh-bao-lead" element={<LeadAlertsRoute />} />
+        <Route path="quan-tri" element={<AdminRoute />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

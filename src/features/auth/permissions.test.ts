@@ -52,6 +52,11 @@ describe('dealActions', () => {
   })
 })
 
+it('chỉ admin vào được trang quản trị', () => {
+  expect(can.manageSystem('admin')).toBe(true)
+  for (const r of ['director', 'sale_leader', 'sale', 'marketing', null] as const) expect(can.manageSystem(r)).toBe(false)
+})
+
 describe('báo cáo', () => {
   it('marketing chỉ có báo cáo tổng hợp theo nguồn, không có doanh số theo người', () => {
     expect(can.viewSourceReport('marketing')).toBe(true)

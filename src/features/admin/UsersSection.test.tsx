@@ -1,0 +1,74 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { UsersSection } from './UsersSection'
+
+const mocks = vi.hoisted(() => ({
+  setRole: vi.fn(),
+  setActive: vi.fn(),
+  toastError: vi.fn(),
+}))
+
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: mocks.toastError } }))
+vi.mock('@/features/auth/auth-context', () => ({
+  useCurrentUser: () => ({ id: 'admin1', email: 'admin@crm.local', fullName: 'Quản Trị', role: 'admin' }),
+}))
+const ok = <T,>(data: T) => ({ data, isPending: false, isError: false, error: null })
+vi.mock('./api', () => ({
+  useAdminUsers: () =>
+    ok([
+      { id: 'admin1', email: 'admin@crm.local', full_name: 'Quản Trị', is_active: true, deactivated_at: null, created_at: '', role: 'admin', teams: [] },
+      { id: 's1', email: 'sale1@crm.local', full_name: 'Nguyễn Sale', is_active: true, deactivated_at: null, created_at: '', role: 'sale', teams: [{ team_id: 't1', is_leader: false }] },
+      { id: 'n1', email: 'moi@crm.local', full_name: 'Người Mới', is_active: true, deactivated_at: null, created_at: '', role: null, teams: [] },
+      { id: 'x1', email: 'nghi@crm.local', full_name: 'Đã Nghỉ', is_active: false, deactivated_at: '2026-12-01T03:00:00Z', created_at: '', role: 'sale', teams: [] },
+    ]),
+  useTeams: () => ok([{ id: 't1', name: 'Sale chung' }]),
+  useSetUserRole: () => ({ mutateAsync: mocks.setRole }),
+  useSetUserActive: () => ({ mutateAsync: mocks.setActive }),
+}))
+
+const row = (name: string) => screen.getByText(name).closest('tr') as HTMLElement
+
+beforeEach(() => vi.clearAllMocks())
+
+describe('UsersSection', () => {
+  it('hiện vai trò, nhóm, trạng thái; không có nút thao tác trên chính mình', () => {
+    render(<UsersSection />)
+    expect(within(row('Nguyễn Sale')).getByText('Sale chung')).toBeInTheDocument()
+    expect(within(row('Người Mới')).getByText('Chưa có vai trò')).toBeInTheDocument()
+    expect(within(row('Đã Nghỉ')).getByText(/Đã khóa/)).toBeInTheDocument()
+    expect(within(row('Đã Nghỉ')).getByRole('button', { name: 'Mở khóa' })).toBeInTheDocument()
+    expect(within(row('Quản Trị')).queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('tìm không dấu theo tên', () => {
+    render(<UsersSection />)
+    fireEvent.change(screen.getByLabelText('Tìm người dùng'), { target: { value: 'nguyen' } })
+    expect(screen.getByText('Nguyễn Sale')).toBeInTheDocument()
+    expect(screen.queryByText('Người Mới')).not.toBeInTheDocument()
+  })
+
+  it('gán vai trò cho người mới: bắt buộc lý do rồi gọi hàm DB', async () => {
+    render(<UsersSection />)
+    fireEvent.click(within(row('Người Mới')).getByRole('button', { name: 'Vai trò' }))
+    fireEvent.change(screen.getByLabelText('Vai trò mới'), { target: { value: 'sale_leader' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Đổi vai trò' }))
+    expect(await screen.findByText('Cần ghi lý do')).toBeInTheDocument()
+    expect(mocks.setRole).not.toHaveBeenCalled()
+
+    fireEvent.change(screen.getByLabelText(/Lý do/), { target: { value: 'Lên trưởng nhóm' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Đổi vai trò' }))
+    await waitFor(() =>
+      expect(mocks.setRole).toHaveBeenCalledWith({ userId: 'n1', role: 'sale_leader', reason: 'Lên trưởng nhóm' }),
+    )
+  })
+
+  it('khóa tài khoản: báo lỗi tiếng Việt từ DB (ví dụ admin cuối cùng)', async () => {
+    mocks.setActive.mockRejectedValue({ code: 'P0001', message: 'Không thể khóa admin cuối cùng' })
+    render(<UsersSection />)
+    fireEvent.click(within(row('Nguyễn Sale')).getByRole('button', { name: 'Khóa' }))
+    fireEvent.change(screen.getByLabelText(/Lý do/), { target: { value: 'Nghỉ việc' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Khóa tài khoản' }))
+    await waitFor(() => expect(mocks.setActive).toHaveBeenCalledWith({ userId: 's1', active: false, reason: 'Nghỉ việc' }))
+    expect(mocks.toastError).toHaveBeenCalledWith('Không thể khóa admin cuối cùng')
+  })
+})

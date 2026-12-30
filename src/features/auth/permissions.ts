@@ -35,6 +35,8 @@ export const can = {
   viewSourceReport: (role: Role) => has(role, ['admin', 'director', 'sale_leader', 'marketing']),
   /** Cảnh báo lead quá hạn chăm sóc. */
   viewLeadAlerts: (role: Role) => has(role, ['admin', 'sale_leader']),
+  /** Quản trị: người dùng, vai trò, nhóm, khóa sổ tháng, ngày nghỉ. */
+  manageSystem: (role: Role) => has(role, ['admin']),
   /** Có ít nhất một báo cáo. */
   viewReports: (role: Role) => has(role, ['admin', 'director', 'sale_leader', 'sale', 'marketing']),
 }
