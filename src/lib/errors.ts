@@ -27,6 +27,13 @@ export function toUserMessage(error: unknown): string {
       return vietnameseMessage(e.message) ?? 'Dữ liệu không hợp lệ, vui lòng kiểm tra lại'
     case 'invalid_credentials':
       return 'Email hoặc mật khẩu không đúng'
+    case 'rate_limited':
+      return 'Bạn đã thử đăng nhập sai quá nhiều lần. Vui lòng đợi 15 phút rồi thử lại.'
+    case 'unauthorized':
+      return 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại'
+    case 'forbidden':
+    case 'invalid_request':
+      return 'Yêu cầu không hợp lệ, vui lòng tải lại trang'
     case 'PGRST116':
       return 'Không tìm thấy dữ liệu hoặc bạn không có quyền xem'
   }

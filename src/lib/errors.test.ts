@@ -28,6 +28,10 @@ describe('toUserMessage', () => {
     expect(toUserMessage({ message: 'Invalid login credentials', status: 400 })).toBe('Email hoặc mật khẩu không đúng')
   })
 
+  it('báo khi bị chặn do đăng nhập sai nhiều lần', () => {
+    expect(toUserMessage({ code: 'rate_limited', status: 429 })).toMatch(/quá nhiều lần/)
+  })
+
   it('không lộ thông báo kỹ thuật lạ', () => {
     expect(toUserMessage({ code: 'XX000', message: 'relation "x" does not exist' })).toBe('Đã có lỗi xảy ra, vui lòng thử lại')
     expect(toUserMessage(undefined)).toBe('Đã có lỗi xảy ra, vui lòng thử lại')
