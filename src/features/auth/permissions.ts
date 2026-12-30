@@ -1,0 +1,22 @@
+import type { AppRole } from '@/lib/labels'
+
+/**
+ * Quyền hiển thị ở giao diện. Đây CHỈ để ẩn/hiện nút cho dễ dùng;
+ * quyền thật do RLS và hàm trong database quyết định.
+ */
+type Role = AppRole | null
+
+const has = (role: Role, allowed: AppRole[]) => role != null && allowed.includes(role)
+
+export const can = {
+  /** Xem danh sách/chi tiết khách. Marketing không có quyền xem dữ liệu khách. */
+  viewCustomers: (role: Role) => has(role, ['admin', 'director', 'sale_leader', 'sale']),
+  /** Thêm/sửa khách. Ban giám đốc chỉ xem. */
+  editCustomers: (role: Role) => has(role, ['admin', 'sale_leader', 'sale']),
+  /** Thêm ghi chú tư vấn. */
+  addActivity: (role: Role) => has(role, ['admin', 'sale_leader', 'sale']),
+  /** Giao/chuyển/thu hồi khách cho người khác. */
+  transferCustomer: (role: Role) => has(role, ['admin', 'sale_leader']),
+  /** Sale trả khách của mình về kho. */
+  returnCustomer: (role: Role) => has(role, ['sale']),
+}
