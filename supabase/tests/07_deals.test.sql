@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(78);
+select plan(79);
 
 -- ---------------------------------------------------------------------------
 -- Helper
@@ -172,8 +172,9 @@ select throws_ok($$update public.deals set credited_to = '64000000-0000-4000-800
 update public.deals set list_amount = 1 where id = '94000000-0000-4000-8000-000000000002';
 select throws_ok($$select public.submit_deal_won('94000000-0000-4000-8000-000000000001', public.vn_today() + 1)$$,
   'P0001', 'Ngày ký hợp đồng không được ở tương lai', 'sale1: ngày ký ở tương lai bị chặn');
-select throws_ok($$select public.submit_deal_won('94000000-0000-4000-8000-000000000001', '2026-11-28')$$,
-  '42501', 'Tháng 11/2026 đã khóa sổ doanh số, liên hệ admin', 'sale1: ngày ký vào tháng đã khóa bị chặn');
+-- Ngày ký vào tháng đã khóa: từ 30/12/2026 không chặn nữa (cách B), xem 10_revenue_month.test.sql.
+select is(public.revenue_month_for('2026-11-28'), '2026-12-01'::date,
+  'tháng 11 đã khóa: deal ký 28/11 sẽ ghi doanh số tháng 12 (cách B)');
 select throws_ok($$select public.submit_deal_won('94000000-0000-4000-8000-0000000000aa', '2026-12-20')$$,
   'P0001', 'Cần nhập giá trị deal trước khi báo thắng', 'sale1: deal giá trị 0 không báo thắng được');
 select throws_ok($$select public.submit_deal_won('94000000-0000-4000-8000-000000000002', '2026-12-20')$$,
@@ -279,8 +280,11 @@ select throws_ok($$select public.admin_adjust_won_deal('94000000-0000-4000-8000-
 select tests.login('64000000-0000-4000-8000-0000000000a1');
 select throws_ok($$select public.admin_adjust_won_deal('94000000-0000-4000-8000-000000000001', 60000000, 0, 8::smallint, '2026-12-18', '')$$,
   'P0001', 'Cần ghi lý do', 'admin: sửa deal thắng thiếu lý do bị chặn');
-select throws_ok($$select public.admin_adjust_won_deal('94000000-0000-4000-8000-000000000001', 60000000, 0, 8::smallint, '2026-11-30', 'Ghi lùi')$$,
-  '42501', null, 'admin: không dời ngày ký vào tháng đã khóa');
+-- Cách B (30/12/2026): dời ngày ký vào tháng đã khóa thì doanh số vẫn ghi tháng còn mở đầu tiên.
+select lives_ok($$select public.admin_adjust_won_deal('94000000-0000-4000-8000-000000000001', 50000000, 5000000, 10::smallint, '2026-11-30', 'Ghi lùi ngày ký')$$,
+  'admin: dời ngày ký về 30/11 (tháng đã khóa)');
+select is((select revenue_month from public.deals where id = '94000000-0000-4000-8000-000000000001'), '2026-12-01'::date,
+  'ngày ký 30/11 thuộc tháng đã khóa: doanh số vẫn ghi tháng 12');
 select lives_ok($$select public.admin_adjust_won_deal('94000000-0000-4000-8000-000000000001', 60000000, 0, 8::smallint, '2026-12-18', 'Phụ lục hợp đồng tăng giá trị')$$,
   'admin: sửa giá trị deal đã thắng kèm lý do');
 reset role;
