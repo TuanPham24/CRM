@@ -114,3 +114,42 @@ where phone_normalized in ('0900000107', '0900000114') and consult_status = 'moi
 update public.customers set assigned_at = now() - interval '30 days', consult_status = 'dang_tu_van',
   last_activity_at = now() - interval '15 days'
 where phone_normalized in ('0900000111', '0900000112');
+
+-- 9. Deal giả (T7): 1 deal cho mỗi khách đang có người phụ trách (trừ sale3 đã nghỉ).
+--    Giá niêm yết 10–50 triệu, một số có chiết khấu.
+insert into public.deals (customer_id, title, service_id, stage, list_amount, discount_amount, vat_rate_percent, created_by)
+select
+  c.id,
+  'Báo giá ' || s.name,
+  s.id,
+  (array['moi', 'dang_tu_van', 'da_bao_gia', 'dam_phan']::public.deal_stage[])[1 + (n % 4)],
+  (1 + n % 5) * 10000000,
+  case when n % 3 = 0 then 2000000 else 0 end,
+  case when n % 4 = 0 then 8 else 10 end,
+  c.owner_id
+from (
+  select c.*, row_number() over (order by c.phone_normalized)::int as n
+  from public.customers c
+  where c.owner_id in ('10000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000005')
+    and c.email like '%@example.com'
+) c
+join public.deal_services s on s.code = (array['video_ai', 'tvc_ai', 'combo', 'clone_kol'])[1 + (c.n % 4)];
+
+-- Đánh dấu 6 deal đã thắng (leader duyệt), ngày ký rải trong tháng 11–12/2026.
+update public.deals d
+set stage = 'thang',
+    contract_signed_date = x.signed,
+    submitted_at = x.signed::timestamptz, submitted_by = d.owner_id,
+    approved_at = x.signed::timestamptz + interval '1 day',
+    approved_by = '10000000-0000-4000-8000-000000000003',
+    credited_to = d.owner_id, credited_at = x.signed::timestamptz + interval '1 day'
+from (
+  select id, date '2026-11-05' + (row_number() over (order by id))::int * 7 as signed
+  from public.deals
+  order by id
+  limit 6
+) x
+where d.id = x.id;
+
+update public.customers c set consult_status = 'chot'
+where exists (select 1 from public.deals d where d.customer_id = c.id and d.stage = 'thang');

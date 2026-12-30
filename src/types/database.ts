@@ -71,6 +71,78 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"deal_services": {
+                  Row: {
+                    "code": string,"created_at": string,"created_by": string | null,"id": string,"is_active": boolean,"name": string,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"name": string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "code"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"name"?: string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"deal_stage_history": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"deal_id": string,"from_stage": Database["public"]['Enums']["deal_stage"] | null,"id": string,"reason": string | null,"to_stage": Database["public"]['Enums']["deal_stage"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"deal_id": string,"from_stage"?: Database["public"]['Enums']["deal_stage"] | null,"id"?: string,"reason"?: string | null,"to_stage": Database["public"]['Enums']["deal_stage"],"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"deal_id"?: string,"from_stage"?: Database["public"]['Enums']["deal_stage"] | null,"id"?: string,"reason"?: string | null,"to_stage"?: Database["public"]['Enums']["deal_stage"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "deal_stage_history_deal_id_fkey"
+      columns: ["deal_id"]
+isOneToOne: false
+      referencedRelation: "deals"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"deals": {
+                  Row: {
+                    "amount": number | null,"approved_at": string | null,"approved_by": string | null,"contract_signed_date": string | null,"created_at": string,"created_by": string | null,"credited_at": string | null,"credited_to": string | null,"customer_id": string,"deleted_at": string | null,"deleted_by": string | null,"discount_amount": number,"expected_close_date": string | null,"id": string,"list_amount": number,"lost_at": string | null,"lost_note": string | null,"lost_reason": Database["public"]['Enums']["deal_lost_reason"] | null,"owner_id": string | null,"service_id": string | null,"stage": Database["public"]['Enums']["deal_stage"],"submitted_at": string | null,"submitted_by": string | null,"title": string,"total_amount": number | null,"updated_at": string,"updated_by": string | null,"vat_amount": number | null,"vat_rate_percent": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount"?: never,"approved_at"?: string | null,"approved_by"?: string | null,"contract_signed_date"?: string | null,"created_at"?: string,"created_by"?: string | null,"credited_at"?: string | null,"credited_to"?: string | null,"customer_id": string,"deleted_at"?: string | null,"deleted_by"?: string | null,"discount_amount"?: number,"expected_close_date"?: string | null,"id"?: string,"list_amount"?: number,"lost_at"?: string | null,"lost_note"?: string | null,"lost_reason"?: Database["public"]['Enums']["deal_lost_reason"] | null,"owner_id"?: string | null,"service_id"?: string | null,"stage"?: Database["public"]['Enums']["deal_stage"],"submitted_at"?: string | null,"submitted_by"?: string | null,"title": string,"total_amount"?: never,"updated_at"?: string,"updated_by"?: string | null,"vat_amount"?: never,"vat_rate_percent"?: number
+                  }
+                  Update: {
+                    "amount"?: never,"approved_at"?: string | null,"approved_by"?: string | null,"contract_signed_date"?: string | null,"created_at"?: string,"created_by"?: string | null,"credited_at"?: string | null,"credited_to"?: string | null,"customer_id"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"discount_amount"?: number,"expected_close_date"?: string | null,"id"?: string,"list_amount"?: number,"lost_at"?: string | null,"lost_note"?: string | null,"lost_reason"?: Database["public"]['Enums']["deal_lost_reason"] | null,"owner_id"?: string | null,"service_id"?: string | null,"stage"?: Database["public"]['Enums']["deal_stage"],"submitted_at"?: string | null,"submitted_by"?: string | null,"title"?: string,"total_amount"?: never,"updated_at"?: string,"updated_by"?: string | null,"vat_amount"?: never,"vat_rate_percent"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "deals_credited_to_fkey"
+      columns: ["credited_to"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "deals_customer_id_fkey"
+      columns: ["customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "deals_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "deals_service_id_fkey"
+      columns: ["service_id"]
+isOneToOne: false
+      referencedRelation: "deal_services"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"holidays": {
                   Row: {
                     "created_at": string,"created_by": string | null,"holiday_date": string,"id": string,"name": string,"updated_at": string
@@ -130,6 +202,20 @@ isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
+                  ]
+                },"period_locks": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"is_locked": boolean,"locked_at": string | null,"locked_by": string | null,"period_month": string,"unlocked_at": string | null,"unlocked_by": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"is_locked"?: boolean,"locked_at"?: string | null,"locked_by"?: string | null,"period_month": string,"unlocked_at"?: string | null,"unlocked_by"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"is_locked"?: boolean,"locked_at"?: string | null,"locked_by"?: string | null,"period_month"?: string,"unlocked_at"?: string | null,"unlocked_by"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"profiles": {
                   Row: {
@@ -234,6 +320,9 @@ isOneToOne: true
             "admin_add_team_member":
 { Args: { "p_is_leader"?: boolean,"p_team_id": string,"p_user_id": string }; Returns: undefined
                            },
+"admin_adjust_won_deal":
+{ Args: { "p_contract_signed_date": string,"p_deal_id": string,"p_discount_amount": number,"p_list_amount": number,"p_reason": string,"p_vat_rate_percent": number }; Returns: undefined
+                           },
 "admin_create_team":
 { Args: { "p_name": string }; Returns: string
                            },
@@ -249,8 +338,23 @@ isOneToOne: true
 "apply_owner_change":
 { Args: { "p_action": string,"p_customer_id": string,"p_from": string,"p_reason": string,"p_to": string }; Returns: undefined
                            },
+"approve_deal":
+{ Args: { "p_contract_signed_date"?: string,"p_deal_id": string }; Returns: undefined
+                           },
 "assert_admin_caller":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"assert_period_open":
+{ Args: { "p_date": string }; Returns: undefined
+                           },
+"assert_signed_date":
+{ Args: { "p_date": string }; Returns: undefined
+                           },
+"can_approve_deal_of":
+{ Args: { "p_owner": string }; Returns: boolean
+                           },
+"can_work_on_owner":
+{ Args: { "p_owner": string }; Returns: boolean
                            },
 "current_app_role":
 { Args: Record<PropertyKey, never>; Returns: Database["public"]['Enums']["app_role"]
@@ -273,6 +377,12 @@ isOneToOne: true
 "is_my_leader":
 { Args: { "p_user_id": string }; Returns: boolean
                            },
+"is_open_deal_stage":
+{ Args: { "p_stage": Database["public"]['Enums']["deal_stage"] }; Returns: boolean
+                           },
+"is_period_locked":
+{ Args: { "p_date": string }; Returns: boolean
+                           },
 "is_self_sourced":
 { Args: { "p_source_id": string }; Returns: boolean
                            },
@@ -287,11 +397,64 @@ isOneToOne: true
               "alert_type": string,"customer_id": string,"owner_id": string,"since": string,"working_days": number
             }[]
                            },
+"lock_deal_row":
+{ Args: { "p_deal_id": string }; Returns: {
+              "amount": number | null,
+"approved_at": string | null,
+"approved_by": string | null,
+"contract_signed_date": string | null,
+"created_at": string,
+"created_by": string | null,
+"credited_at": string | null,
+"credited_to": string | null,
+"customer_id": string,
+"deleted_at": string | null,
+"deleted_by": string | null,
+"discount_amount": number,
+"expected_close_date": string | null,
+"id": string,
+"list_amount": number,
+"lost_at": string | null,
+"lost_note": string | null,
+"lost_reason": Database["public"]['Enums']["deal_lost_reason"] | null,
+"owner_id": string | null,
+"service_id": string | null,
+"stage": Database["public"]['Enums']["deal_stage"],
+"submitted_at": string | null,
+"submitted_by": string | null,
+"title": string,
+"total_amount": number | null,
+"updated_at": string,
+"updated_by": string | null,
+"vat_amount": number | null,
+"vat_rate_percent": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "deals"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"lock_period":
+{ Args: { "p_month": string,"p_reason": string }; Returns: undefined
+                           },
+"mark_deal_lost":
+{ Args: { "p_deal_id": string,"p_lost_reason": Database["public"]['Enums']["deal_lost_reason"],"p_note"?: string }; Returns: undefined
+                           },
+"month_start":
+{ Args: { "p_date": string }; Returns: string
+                           },
 "normalize_email":
 { Args: { "p_email": string }; Returns: string
                            },
 "normalize_phone":
 { Args: { "p_phone": string }; Returns: string
+                           },
+"reject_deal":
+{ Args: { "p_deal_id": string,"p_reason": string }; Returns: undefined
+                           },
+"require_reason":
+{ Args: { "p_reason": string }; Returns: string
                            },
 "restore_customer":
 { Args: { "p_customer_id": string,"p_reason": string }; Returns: undefined
@@ -338,8 +501,20 @@ isOneToOne: true
 "soft_delete_customer":
 { Args: { "p_customer_id": string,"p_reason": string }; Returns: undefined
                            },
+"soft_delete_deal":
+{ Args: { "p_deal_id": string,"p_reason": string }; Returns: undefined
+                           },
+"submit_deal_won":
+{ Args: { "p_contract_signed_date": string,"p_deal_id": string }; Returns: undefined
+                           },
 "transfer_customer":
 { Args: { "p_customer_id": string,"p_new_owner_id": string,"p_reason": string }; Returns: undefined
+                           },
+"unlock_period":
+{ Args: { "p_month": string,"p_reason": string }; Returns: undefined
+                           },
+"vn_today":
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "vn_unaccent":
 { Args: { "p_text": string }; Returns: string
@@ -349,7 +524,7 @@ isOneToOne: true
                            }
           }
           Enums: {
-            "activity_type": "ghi_chu"|"cuoc_goi"|"gap_mat"|"email"|"tin_nhan"|"khac","app_role": "admin"|"director"|"sale_leader"|"sale"|"marketing","consult_status": "moi"|"da_goi"|"dang_tu_van"|"da_bao_gia"|"hen_lai"|"chot"|"khong_tiem_nang","legal_basis": "consent"|"contract","potential_level": "cao"|"trung_binh"|"thap"
+            "activity_type": "ghi_chu"|"cuoc_goi"|"gap_mat"|"email"|"tin_nhan"|"khac","app_role": "admin"|"director"|"sale_leader"|"sale"|"marketing","consult_status": "moi"|"da_goi"|"dang_tu_van"|"da_bao_gia"|"hen_lai"|"chot"|"khong_tiem_nang","deal_lost_reason": "gia_cao"|"chon_doi_thu"|"het_nhu_cau"|"khong_lien_lac"|"khac","deal_stage": "moi"|"dang_tu_van"|"da_bao_gia"|"dam_phan"|"cho_duyet"|"thang"|"thua","legal_basis": "consent"|"contract","potential_level": "cao"|"trung_binh"|"thap"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -465,7 +640,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "activity_type": ["ghi_chu", "cuoc_goi", "gap_mat", "email", "tin_nhan", "khac"],"app_role": ["admin", "director", "sale_leader", "sale", "marketing"],"consult_status": ["moi", "da_goi", "dang_tu_van", "da_bao_gia", "hen_lai", "chot", "khong_tiem_nang"],"legal_basis": ["consent", "contract"],"potential_level": ["cao", "trung_binh", "thap"]
+            "activity_type": ["ghi_chu", "cuoc_goi", "gap_mat", "email", "tin_nhan", "khac"],"app_role": ["admin", "director", "sale_leader", "sale", "marketing"],"consult_status": ["moi", "da_goi", "dang_tu_van", "da_bao_gia", "hen_lai", "chot", "khong_tiem_nang"],"deal_lost_reason": ["gia_cao", "chon_doi_thu", "het_nhu_cau", "khong_lien_lac", "khac"],"deal_stage": ["moi", "dang_tu_van", "da_bao_gia", "dam_phan", "cho_duyet", "thang", "thua"],"legal_basis": ["consent", "contract"],"potential_level": ["cao", "trung_binh", "thap"]
           }
         }
 } as const

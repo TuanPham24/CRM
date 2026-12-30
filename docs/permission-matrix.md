@@ -137,6 +137,53 @@ Không ai sửa `customers.owner_id` trực tiếp. Mọi thay đổi đi qua 2 
 - `lead_alerts` chỉ trả id khách, id người phụ trách, loại, mốc, số ngày; tối đa 200 dòng mỗi trang.
 - Chưa hỗ trợ **ngày làm bù** (thứ 7 đi làm thay ngày nghỉ). Nếu công ty cần, sẽ thêm sau.
 
+## T7: Deals & ghi nhận doanh số
+
+### Giai đoạn
+
+`Mới` → `Đang tư vấn` → `Đã gửi báo giá` → `Đàm phán` → `Chờ duyệt` → `Thắng` / `Thua`
+
+- 4 giai đoạn đầu (deal **đang mở**): sale tự chuyển qua lại bằng UPDATE.
+- `Chờ duyệt`, `Thắng`, `Thua`: chỉ qua hàm. Sửa trực tiếp bị trigger chặn (`42501`).
+
+### Giá trị (VND, `bigint`)
+
+| Cột | Ý nghĩa |
+|---|---|
+| `list_amount` | Giá niêm yết |
+| `discount_amount` | Chiết khấu (≤ giá niêm yết) |
+| `amount` | **Doanh số** = niêm yết − chiết khấu, chưa gồm VAT (cột tính tự động) |
+| `vat_rate_percent` | Thuế suất: 0, 5, 8, 10 |
+| `vat_amount` | `amount × thuế suất / 100`, làm tròn tới đồng, nửa đồng làm tròn lên |
+| `total_amount` | Khách thanh toán = `amount + vat_amount` |
+
+Ví dụ: 50.000.000 − 5.000.000 = **45.000.000** (doanh số); VAT 10% = 4.500.000; tổng 49.500.000.
+
+### Quyền
+
+| Thao tác | Chưa đăng nhập | sale | sale_leader | marketing | director | admin |
+|---|---|---|---|---|---|---|
+| Xem deal | ✗ | deal của khách mình + deal mình được ghi số | deal khách trong phạm vi + deal nhóm được ghi số | ✗ | tất cả chưa xóa | tất cả |
+| Tạo deal (giai đoạn mở) | ✗ | khách của mình | khách trong phạm vi (đã có người phụ trách) | ✗ | ✗ | có |
+| Sửa deal đang mở | ✗ | deal của mình | trong phạm vi | ✗ | ✗ | có |
+| `submit_deal_won` (báo Thắng + ngày ký) | ✗ | deal của mình | trong phạm vi | ✗ | ✗ | có |
+| `approve_deal` / `reject_deal` (lý do) | ✗ | ✗ | deal của thành viên nhóm, **không** tự duyệt deal của mình | ✗ | ✗ | có |
+| `mark_deal_lost` (lý do; "Khác" cần ghi chú) | ✗ | deal của mình | trong phạm vi | ✗ | ✗ | có |
+| `admin_adjust_won_deal` (lý do) | ✗ | ✗ | ✗ | ✗ | ✗ | có, tháng chưa khóa |
+| `soft_delete_deal` (lý do) | ✗ | ✗ | deal chưa thắng trong phạm vi | ✗ | ✗ | có (deal thắng: tháng chưa khóa) |
+| `lock_period` / `unlock_period` (lý do) | ✗ | ✗ | ✗ | ✗ | ✗ | có |
+| Xem `period_locks`, `deal_services` | ✗ | có | có | có | có | có |
+
+### Ghi nhận doanh số (cách C, đã chốt 29/12/2026)
+
+- Duyệt Thắng: `credited_to` = người phụ trách deal lúc đó, `credited_at` = lúc duyệt. Không đổi khi chuyển khách.
+- **Tháng ghi doanh số = tháng của `contract_signed_date`** (ngày ký hợp đồng). Sale nhập khi báo Thắng, leader xác nhận hoặc sửa khi duyệt.
+- Ngày ký không được ở tương lai, không được thuộc tháng đã khóa (`period_locks`).
+- Tháng đã khóa: không báo Thắng, duyệt, sửa hay xóa deal thắng thuộc tháng đó. Admin muốn điều chỉnh phải mở khóa (có lý do, ghi `audit_log`).
+- Deal `Chờ duyệt` / `Thắng` / `Thua` **không** chuyển theo khách. Deal đang mở chuyển sang người phụ trách mới.
+- Duyệt Thắng thì khách tự chuyển trạng thái `Chốt`.
+- Lịch sử giai đoạn: `deal_stage_history` (chỉ được thêm). Thay đổi giá trị, giai đoạn, người phụ trách, ngày ký, xóa: `audit_log`.
+
 ## Chưa làm (task sau)
 
 - Tạo/mời người dùng và chặn đăng nhập ở tầng Auth khi khóa tài khoản: cần Edge Function dùng service role (vùng 🔒 1), sẽ trình duyệt riêng.
