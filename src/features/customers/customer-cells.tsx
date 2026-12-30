@@ -1,3 +1,4 @@
+import { Link, useLocation } from 'react-router'
 import { Badge } from '@/components/ui/badge'
 import { CONSULT_STATUS_LABELS, type ConsultStatus } from '@/lib/labels'
 import { cn } from '@/lib/utils'
@@ -22,9 +23,17 @@ export function ConsultStatusBadge({ status }: { status: ConsultStatus }) {
 }
 
 export function CustomerNameCell({ customer }: { customer: CustomerListItem }) {
+  const location = useLocation()
   return (
     <div className="min-w-40">
-      <div className="font-medium">{customer.full_name}</div>
+      <Link
+        to={`/khach-hang/${customer.id}`}
+        // Giữ bộ lọc hiện tại để nút "Danh sách khách" quay lại đúng chỗ.
+        state={{ from: location.pathname + location.search }}
+        className="font-medium hover:underline"
+      >
+        {customer.full_name}
+      </Link>
       {(customer.company_name || customer.email) && (
         <div className="max-w-64 truncate text-xs text-muted-foreground">
           {customer.company_name || customer.email}

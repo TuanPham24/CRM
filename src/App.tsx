@@ -8,6 +8,7 @@ import { LoginPage } from '@/features/auth/LoginPage'
 import { RequireAuth } from '@/features/auth/RequireAuth'
 import { useCurrentUser } from '@/features/auth/auth-context'
 import { can } from '@/features/auth/permissions'
+import { CustomerDetailPage } from '@/features/customers/CustomerDetailPage'
 import { CustomersPage } from '@/features/customers/CustomersPage'
 import { HomePage } from '@/features/home/HomePage'
 
@@ -30,11 +31,11 @@ function RoleGate({ allowed, children }: { allowed: boolean; children: ReactNode
   return allowed ? children : <Navigate to="/" replace />
 }
 
-function CustomersRoute() {
+function CustomersRoute({ detail = false }: { detail?: boolean }) {
   const user = useCurrentUser()
   return (
     <RoleGate allowed={can.viewCustomers(user.role)}>
-      <CustomersPage />
+      {detail ? <CustomerDetailPage /> : <CustomersPage />}
     </RoleGate>
   )
 }
@@ -60,6 +61,7 @@ export function AppRoutes() {
       >
         <Route index element={<IndexRoute />} />
         <Route path="khach-hang" element={<CustomersRoute />} />
+        <Route path="khach-hang/:id" element={<CustomersRoute detail />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

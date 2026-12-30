@@ -158,3 +158,74 @@ export function useUpdateCustomer(id: string) {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['customers'] }),
   })
 }
+
+const DETAIL_COLUMNS =
+  'id, full_name, phone, email, company_name, job_title, province, need_summary, source_id, campaign, collected_at, legal_basis, marketing_consent, consent_at, unsubscribed_at, consult_status, potential_level, expected_close_date, owner_id, assigned_at, last_activity_at, created_at, updated_at, owner:profiles!customers_owner_id_fkey(full_name), source:lead_sources(name)'
+
+export type CustomerDetail = {
+  id: string
+  full_name: string
+  phone: string | null
+  email: string | null
+  company_name: string | null
+  job_title: string | null
+  province: string | null
+  need_summary: string | null
+  source_id: string | null
+  campaign: string | null
+  collected_at: string
+  legal_basis: 'consent' | 'contract'
+  marketing_consent: boolean
+  consent_at: string | null
+  unsubscribed_at: string | null
+  consult_status: ConsultStatus
+  potential_level: PotentialLevel | null
+  expected_close_date: string | null
+  owner_id: string | null
+  assigned_at: string | null
+  last_activity_at: string | null
+  created_at: string
+  updated_at: string
+  owner: { full_name: string } | null
+  source: { name: string } | null
+}
+
+/** Chi tiết 1 khách. null = không có hoặc người xem không có quyền (RLS). */
+export function useCustomer(id: string) {
+  return useQuery({
+    queryKey: ['customers', 'detail', id],
+    queryFn: async (): Promise<CustomerDetail | null> => {
+      const { data, error } = await supabase
+        .from('customers')
+        .select(DETAIL_COLUMNS)
+        .eq('id', id)
+        .is('deleted_at', null)
+        .maybeSingle()
+      if (error) throw error
+      return data as unknown as CustomerDetail | null
+    },
+  })
+}
+
+/**
+ * Giao / chuyển / thu hồi / trả khách qua hàm transfer_customer trong DB
+ * (DB kiểm tra quyền, ghi ownership_history). newOwnerId = null: đưa về kho.
+ */
+export function useTransferCustomer(customerId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ newOwnerId, reason }: { newOwnerId: string | null; reason: string }) => {
+      const { error } = await supabase.rpc('transfer_customer', {
+        p_customer_id: customerId,
+        // Type sinh tự động chưa đánh dấu tham số này nullable; hàm SQL nhận NULL = về kho.
+        p_new_owner_id: newOwnerId as string,
+        p_reason: reason,
+      })
+      if (error) throw error
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['customers'] })
+      void queryClient.invalidateQueries({ queryKey: ['deals'] })
+    },
+  })
+}
