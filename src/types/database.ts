@@ -444,6 +444,11 @@ isOneToOne: true
 "month_start":
 { Args: { "p_date": string }; Returns: string
                            },
+"my_revenue_rank":
+{ Args: { "p_month": string }; Returns: {
+              "deals_won": number,"rank_position": number,"revenue": number,"total_people": number
+            }[]
+                           },
 "normalize_email":
 { Args: { "p_email": string }; Returns: string
                            },
@@ -458,6 +463,11 @@ isOneToOne: true
                            },
 "restore_customer":
 { Args: { "p_customer_id": string,"p_reason": string }; Returns: undefined
+                           },
+"revenue_summary":
+{ Args: { "p_from": string,"p_to": string }; Returns: {
+              "deals_won": number,"period_month": string,"revenue": number,"user_id": string
+            }[]
                            },
 "search_customers":
 { Args: { "p_limit"?: number,"p_offset"?: number,"p_query": string }; Returns: {
@@ -525,6 +535,26 @@ isOneToOne: true
           }
           Enums: {
             "activity_type": "ghi_chu"|"cuoc_goi"|"gap_mat"|"email"|"tin_nhan"|"khac","app_role": "admin"|"director"|"sale_leader"|"sale"|"marketing","consult_status": "moi"|"da_goi"|"dang_tu_van"|"da_bao_gia"|"hen_lai"|"chot"|"khong_tiem_nang","deal_lost_reason": "gia_cao"|"chon_doi_thu"|"het_nhu_cau"|"khong_lien_lac"|"khac","deal_stage": "moi"|"dang_tu_van"|"da_bao_gia"|"dam_phan"|"cho_duyet"|"thang"|"thua","legal_basis": "consent"|"contract","potential_level": "cao"|"trung_binh"|"thap"
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"reporting": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "source_performance":
+{ Args: { "p_dimension"?: string,"p_from": string,"p_to": string }; Returns: {
+              "label": string,"leads": number,"period_month": string,"revenue": number,"won_customers": number
+            }[]
+                           }
+          }
+          Enums: {
+            [_ in never]: never
           }
           CompositeTypes: {
             [_ in never]: never
@@ -641,6 +671,10 @@ export const Constants = {
   "public": {
           Enums: {
             "activity_type": ["ghi_chu", "cuoc_goi", "gap_mat", "email", "tin_nhan", "khac"],"app_role": ["admin", "director", "sale_leader", "sale", "marketing"],"consult_status": ["moi", "da_goi", "dang_tu_van", "da_bao_gia", "hen_lai", "chot", "khong_tiem_nang"],"deal_lost_reason": ["gia_cao", "chon_doi_thu", "het_nhu_cau", "khong_lien_lac", "khac"],"deal_stage": ["moi", "dang_tu_van", "da_bao_gia", "dam_phan", "cho_duyet", "thang", "thua"],"legal_basis": ["consent", "contract"],"potential_level": ["cao", "trung_binh", "thap"]
+          }
+        },"reporting": {
+          Enums: {
+            
           }
         }
 } as const

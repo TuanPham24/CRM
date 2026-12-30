@@ -184,6 +184,21 @@ Ví dụ: 50.000.000 − 5.000.000 = **45.000.000** (doanh số); VAT 10% = 4.50
 - Duyệt Thắng thì khách tự chuyển trạng thái `Chốt`.
 - Lịch sử giai đoạn: `deal_stage_history` (chỉ được thêm). Thay đổi giá trị, giai đoạn, người phụ trách, ngày ký, xóa: `audit_log`.
 
+## T8: Báo cáo doanh số & xếp hạng
+
+Doanh số dùng đúng công thức T7: `deals.amount` của deal **Thắng**, chưa xóa mềm, ghi cho `credited_to`, theo tháng của `contract_signed_date`. Không tính deal chờ duyệt, thua, đã xóa.
+
+| Hàm | Chưa đăng nhập | sale | sale_leader | marketing | director | admin |
+|---|---|---|---|---|---|---|
+| `revenue_summary(từ, đến)`: doanh số theo tháng × người | ✗ | của mình | mình + thành viên nhóm | ✗ | tất cả | tất cả |
+| `my_revenue_rank(tháng)`: "Bạn đứng thứ X/Y" | ✗ | hạng của mình | hạng của mình | ✗ | ✗ | ✗ |
+| `reporting.source_performance(từ, đến, 'source' \| 'campaign')` | ✗ | ✗ | có | có | có | có |
+
+- `revenue_summary`: tối đa 24 tháng mỗi lần; tên người lấy từ `profiles` (qua RLS).
+- `my_revenue_rank`: nhóm xếp hạng gồm sale và leader đang hoạt động, cộng người đã nghỉ nhưng có doanh số tháng đó. Cùng doanh số thì cùng hạng (hạng kế tiếp bị nhảy, ví dụ 1, 2, 2, 4). Chỉ trả 1 dòng của người gọi.
+- `reporting.source_performance` (marketing): theo tháng khách được tạo, đếm số lead, số khách có deal Thắng, tổng doanh số của nhóm khách đó. Nhóm dưới 5 khách gộp vào **"Khác"**. Không trả id, tên hay SĐT khách. Marketing vẫn không có quyền đọc bảng `customers` / `deals`.
+- Schema `reporting` phải được thêm vào **Exposed schemas** của API (local: `supabase/config.jsonc`; staging/production: Dashboard → Settings → API) **sau khi** đã áp migration, nếu không PostgREST không khởi động được. Frontend gọi với header `Content-Profile: reporting` (supabase-js: `supabase.schema('reporting').rpc(...)`).
+
 ## Chưa làm (task sau)
 
 - Tạo/mời người dùng và chặn đăng nhập ở tầng Auth khi khóa tài khoản: cần Edge Function dùng service role (vùng 🔒 1), sẽ trình duyệt riêng.

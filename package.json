@@ -10,7 +10,7 @@
     "lint": "eslint . && tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typegen": "supabase gen types typescript --local --schema public > src/types/database.ts"
+    "typegen": "supabase gen types typescript --local --schema public,reporting > src/types/database.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.38",
