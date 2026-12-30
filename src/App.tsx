@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { AppShell } from '@/components/layout/AppShell'
@@ -8,13 +8,21 @@ import { LoginPage } from '@/features/auth/LoginPage'
 import { RequireAuth } from '@/features/auth/RequireAuth'
 import { useCurrentUser } from '@/features/auth/auth-context'
 import { can } from '@/features/auth/permissions'
-import { AdminPage } from '@/features/admin/AdminPage'
-import { CustomerDetailPage } from '@/features/customers/CustomerDetailPage'
-import { CustomersPage } from '@/features/customers/CustomersPage'
-import { DealsPage } from '@/features/deals/DealsPage'
 import { HomePage } from '@/features/home/HomePage'
-import { LeadAlertsPage } from '@/features/reports/LeadAlertsPage'
-import { ReportsPage } from '@/features/reports/ReportsPage'
+
+// Tách code theo trang: chỉ tải màn hình khi người dùng mở (giảm dung lượng tải lần đầu).
+const AdminPage = lazy(() => import('@/features/admin/AdminPage').then((m) => ({ default: m.AdminPage })))
+const CustomerDetailPage = lazy(() =>
+  import('@/features/customers/CustomerDetailPage').then((m) => ({ default: m.CustomerDetailPage })),
+)
+const CustomersPage = lazy(() => import('@/features/customers/CustomersPage').then((m) => ({ default: m.CustomersPage })))
+const DealsPage = lazy(() => import('@/features/deals/DealsPage').then((m) => ({ default: m.DealsPage })))
+const LeadAlertsPage = lazy(() => import('@/features/reports/LeadAlertsPage').then((m) => ({ default: m.LeadAlertsPage })))
+const ReportsPage = lazy(() => import('@/features/reports/ReportsPage').then((m) => ({ default: m.ReportsPage })))
+
+function PageFallback() {
+  return <p className="text-muted-foreground">Đang tải…</p>
+}
 
 function createQueryClient() {
   return new QueryClient({
@@ -32,7 +40,7 @@ function IndexRoute() {
 
 /** Chặn vào trang khi vai trò không có quyền (dữ liệu vẫn do RLS bảo vệ). */
 function RoleGate({ allowed, children }: { allowed: boolean; children: ReactNode }) {
-  return allowed ? children : <Navigate to="/" replace />
+  return allowed ? <Suspense fallback={<PageFallback />}>{children}</Suspense> : <Navigate to="/" replace />
 }
 
 function CustomersRoute({ detail = false }: { detail?: boolean }) {
