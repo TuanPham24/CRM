@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { useCurrentUser } from '@/features/auth/auth-context'
 import { ROLE_LABELS } from '@/lib/labels'
 
@@ -12,7 +13,11 @@ export function HomePage() {
       </p>
       {user.role === 'marketing' && (
         <p className="text-muted-foreground">
-          Báo cáo số liệu theo nguồn và chiến dịch sẽ có ở bản cập nhật tiếp theo.
+          Xem số lead, tỷ lệ chuyển đổi và doanh số theo nguồn, chiến dịch tại{' '}
+          <Link to="/bao-cao" className="font-medium text-foreground underline">
+            Báo cáo
+          </Link>
+          .
         </p>
       )}
     </div>

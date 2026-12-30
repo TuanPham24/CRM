@@ -51,3 +51,23 @@ describe('dealActions', () => {
     expect(dealActions(director, { stage: 'moi', owner_id: 's1' }).edit).toBe(false)
   })
 })
+
+describe('báo cáo', () => {
+  it('marketing chỉ có báo cáo tổng hợp theo nguồn, không có doanh số theo người', () => {
+    expect(can.viewSourceReport('marketing')).toBe(true)
+    expect(can.viewRevenue('marketing')).toBe(false)
+    expect(can.viewRevenueByPerson('marketing')).toBe(false)
+    expect(can.viewLeadAlerts('marketing')).toBe(false)
+  })
+  it('sale có doanh số của mình và xếp hạng, không xem từng người', () => {
+    expect(can.viewRevenue('sale')).toBe(true)
+    expect(can.viewMyRank('sale')).toBe(true)
+    expect(can.viewRevenueByPerson('sale')).toBe(false)
+    expect(can.viewSourceReport('sale')).toBe(false)
+  })
+  it('cảnh báo lead chỉ cho leader và admin', () => {
+    expect(can.viewLeadAlerts('sale_leader')).toBe(true)
+    expect(can.viewLeadAlerts('admin')).toBe(true)
+    expect(can.viewLeadAlerts('director')).toBe(false)
+  })
+})

@@ -25,6 +25,18 @@ export const can = {
   editDeals: (role: Role) => has(role, ['admin', 'sale_leader', 'sale']),
   /** Duyệt / từ chối deal chờ duyệt. */
   approveDeals: (role: Role) => has(role, ['admin', 'sale_leader']),
+  /** Doanh số (DB lọc phạm vi: sale của mình, leader nhóm, director/admin tất cả). */
+  viewRevenue: (role: Role) => has(role, ['admin', 'director', 'sale_leader', 'sale']),
+  /** Xếp hạng "Bạn đứng thứ X/Y". */
+  viewMyRank: (role: Role) => has(role, ['sale', 'sale_leader']),
+  /** Doanh số từng người. */
+  viewRevenueByPerson: (role: Role) => has(role, ['admin', 'director', 'sale_leader']),
+  /** Báo cáo tổng hợp ẩn danh theo nguồn / chiến dịch. */
+  viewSourceReport: (role: Role) => has(role, ['admin', 'director', 'sale_leader', 'marketing']),
+  /** Cảnh báo lead quá hạn chăm sóc. */
+  viewLeadAlerts: (role: Role) => has(role, ['admin', 'sale_leader']),
+  /** Có ít nhất một báo cáo. */
+  viewReports: (role: Role) => has(role, ['admin', 'director', 'sale_leader', 'sale', 'marketing']),
 }
 
 type DealRef = { stage: string; owner_id: string | null }

@@ -20,6 +20,8 @@ type NavItem = { to: string; label: string; visible: (role: AppRole | null) => b
 const NAV_ITEMS: NavItem[] = [
   { to: '/khach-hang', label: 'Khách hàng', visible: can.viewCustomers },
   { to: '/deal', label: 'Deal', visible: can.viewDeals },
+  { to: '/canh-bao-lead', label: 'Cảnh báo lead', visible: can.viewLeadAlerts },
+  { to: '/bao-cao', label: 'Báo cáo', visible: can.viewReports },
 ]
 
 export function AppShell() {

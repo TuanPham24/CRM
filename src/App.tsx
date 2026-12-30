@@ -12,6 +12,8 @@ import { CustomerDetailPage } from '@/features/customers/CustomerDetailPage'
 import { CustomersPage } from '@/features/customers/CustomersPage'
 import { DealsPage } from '@/features/deals/DealsPage'
 import { HomePage } from '@/features/home/HomePage'
+import { LeadAlertsPage } from '@/features/reports/LeadAlertsPage'
+import { ReportsPage } from '@/features/reports/ReportsPage'
 
 function createQueryClient() {
   return new QueryClient({
@@ -50,6 +52,24 @@ function DealsRoute() {
   )
 }
 
+function ReportsRoute() {
+  const user = useCurrentUser()
+  return (
+    <RoleGate allowed={can.viewReports(user.role)}>
+      <ReportsPage />
+    </RoleGate>
+  )
+}
+
+function LeadAlertsRoute() {
+  const user = useCurrentUser()
+  return (
+    <RoleGate allowed={can.viewLeadAlerts(user.role)}>
+      <LeadAlertsPage />
+    </RoleGate>
+  )
+}
+
 function NotFoundPage() {
   return (
     <div className="flex min-h-[50vh] items-center justify-center">
@@ -73,6 +93,8 @@ export function AppRoutes() {
         <Route path="khach-hang" element={<CustomersRoute />} />
         <Route path="khach-hang/:id" element={<CustomersRoute detail />} />
         <Route path="deal" element={<DealsRoute />} />
+        <Route path="bao-cao" element={<ReportsRoute />} />
+        <Route path="canh-bao-lead" element={<LeadAlertsRoute />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
