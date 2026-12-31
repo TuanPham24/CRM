@@ -1,6 +1,6 @@
 import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-table'
 import { personName } from '@/lib/format'
-import { ChevronLeft, ChevronRight, Plus, Search } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Plus, Search, UserRoundCog } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -29,7 +29,16 @@ import {
   type PotentialLevel,
 } from '@/lib/labels'
 import { formatPhone } from '@/lib/phone'
-import { PAGE_SIZE, SEARCH_LIMIT, useCustomers, type CustomerFilters, type CustomerListItem } from './api'
+import {
+  BULK_TRANSFER_MAX,
+  PAGE_SIZE,
+  SEARCH_LIMIT,
+  useAssignableUsers,
+  useCustomers,
+  type CustomerFilters,
+  type CustomerListItem,
+} from './api'
+import { BulkTransferDialog } from './BulkTransferDialog'
 import { CustomerFormDialog } from './CustomerFormDialog'
 import { CustomerNameCell, ConsultStatusBadge } from './customer-cells'
 
@@ -80,6 +89,7 @@ function readFilters(params: URLSearchParams): CustomerFilters {
     search: params.get('q') ?? '',
     status: status in CONSULT_STATUS_LABELS ? (status as ConsultStatus) : '',
     potential: potential in POTENTIAL_LEVEL_LABELS ? (potential as PotentialLevel) : '',
+    owner: params.get('phu-trach') ?? '',
     page: Math.max(0, Number(params.get('trang') ?? '1') - 1 || 0),
   }
 }
@@ -91,6 +101,21 @@ export function CustomersPage() {
   const [searchInput, setSearchInput] = useState(filters.search)
   const debouncedSearch = useDebouncedValue(searchInput)
   const [createOpen, setCreateOpen] = useState(false)
+  // Giao hàng loạt: chỉ leader/admin. Chọn giữ nguyên khi đổi trang, tối đa BULK_TRANSFER_MAX.
+  const canBulk = user.role === 'admin' || user.role === 'sale_leader'
+  const assignable = useAssignableUsers(canBulk)
+  const [selected, setSelected] = useState<Set<string>>(() => new Set())
+  const [bulkOpen, setBulkOpen] = useState(false)
+  const toggle = (ids: string[], on: boolean) =>
+    setSelected((prev) => {
+      const next = new Set(prev)
+      for (const id of ids) {
+        if (on && next.size >= BULK_TRANSFER_MAX) break
+        if (on) next.add(id)
+        else next.delete(id)
+      }
+      return next
+    })
 
   // Bộ lọc nằm trên URL để quay lại từ trang chi tiết vẫn giữ nguyên.
   const update = (patch: Record<string, string>) => {
@@ -138,7 +163,7 @@ export function CustomersPage() {
         )}
       </div>
 
-      <div className="grid gap-2 sm:grid-cols-[1fr_200px_180px]">
+      <div className={`grid gap-2 ${canBulk ? 'sm:grid-cols-[1fr_200px_180px_200px]' : 'sm:grid-cols-[1fr_200px_180px]'}`}>
         <div className="relative">
           <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -174,7 +199,38 @@ export function CustomersPage() {
             </option>
           ))}
         </NativeSelect>
+        {canBulk && (
+          <NativeSelect
+            aria-label="Lọc theo người phụ trách"
+            value={filters.owner}
+            onChange={(e) => update({ 'phu-trach': e.target.value })}
+          >
+            <option value="">Mọi người phụ trách</option>
+            <option value="kho">Chưa giao (kho)</option>
+            {assignable.data?.map((u) => (
+              <option key={u.id} value={u.id}>
+                {u.full_name || u.email}
+              </option>
+            ))}
+          </NativeSelect>
+        )}
       </div>
+
+      {canBulk && selected.size > 0 && (
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-muted/50 px-3 py-2 text-sm">
+          <span>
+            Đã chọn <strong>{selected.size}</strong> khách
+            {selected.size >= BULK_TRANSFER_MAX && ` (tối đa ${BULK_TRANSFER_MAX} mỗi lần)`}
+          </span>
+          <Button size="sm" onClick={() => setBulkOpen(true)}>
+            <UserRoundCog className="size-4" />
+            Giao khách đã chọn
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>
+            Bỏ chọn
+          </Button>
+        </div>
+      )}
 
       {query.isError && (
         <Alert variant="destructive">
@@ -194,6 +250,17 @@ export function CustomersPage() {
           <TableHeader>
             {table.getHeaderGroups().map((group) => (
               <TableRow key={group.id}>
+                {canBulk && (
+                  <TableHead className="w-10">
+                    <input
+                      type="checkbox"
+                      aria-label="Chọn tất cả khách trên trang này"
+                      className="size-4 align-middle"
+                      checked={data.length > 0 && data.every((c) => selected.has(c.id))}
+                      onChange={(e) => toggle(data.map((c) => c.id), e.target.checked)}
+                    />
+                  </TableHead>
+                )}
                 {group.headers.map((header) => (
                   <TableHead key={header.id} className="whitespace-nowrap">
                     {header.isPlaceholder ? null : <table.FlexRender header={header} />}
@@ -204,7 +271,18 @@ export function CustomersPage() {
           </TableHeader>
           <TableBody className={query.isFetching && !query.isPending ? 'opacity-60' : undefined}>
             {table.getRowModel().rows.map((row) => (
-              <TableRow key={row.id}>
+              <TableRow key={row.id} data-state={selected.has(row.original.id) ? 'selected' : undefined}>
+                {canBulk && (
+                  <TableCell className="w-10">
+                    <input
+                      type="checkbox"
+                      aria-label={`Chọn ${row.original.full_name}`}
+                      className="size-4 align-middle"
+                      checked={selected.has(row.original.id)}
+                      onChange={(e) => toggle([row.original.id], e.target.checked)}
+                    />
+                  </TableCell>
+                )}
                 {row.getAllCells().map((cell) => (
                   <TableCell key={cell.id}>
                     <table.FlexRender cell={cell} />
@@ -214,8 +292,8 @@ export function CustomersPage() {
             ))}
             {!query.isPending && data.length === 0 && (
               <TableRow>
-                <TableCell colSpan={columns.length} className="h-24 text-center text-muted-foreground">
-                  {filters.search || filters.status || filters.potential
+                <TableCell colSpan={columns.length + (canBulk ? 1 : 0)} className="h-24 text-center text-muted-foreground">
+                  {filters.search || filters.status || filters.potential || filters.owner
                     ? 'Không có khách nào khớp bộ lọc.'
                     : 'Chưa có khách nào.'}
                 </TableCell>
@@ -223,7 +301,7 @@ export function CustomersPage() {
             )}
             {query.isPending && (
               <TableRow>
-                <TableCell colSpan={columns.length} className="h-24 text-center text-muted-foreground">
+                <TableCell colSpan={columns.length + (canBulk ? 1 : 0)} className="h-24 text-center text-muted-foreground">
                   Đang tải…
                 </TableCell>
               </TableRow>
@@ -259,6 +337,9 @@ export function CustomersPage() {
       )}
 
       <CustomerFormDialog mode="create" open={createOpen} onOpenChange={setCreateOpen} />
+      {bulkOpen && (
+        <BulkTransferDialog ids={[...selected]} onOpenChange={setBulkOpen} onDone={() => setSelected(new Set())} />
+      )}
     </div>
   )
 }

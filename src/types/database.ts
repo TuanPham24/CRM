@@ -709,6 +709,9 @@ isOneToOne: true
 "transfer_customer":
 { Args: { "p_customer_id": string,"p_new_owner_id": string,"p_reason": string }; Returns: undefined
                            },
+"transfer_customers_bulk":
+{ Args: { "p_customer_ids": (string)[],"p_new_owner_id": string,"p_reason": string }; Returns: Json
+                           },
 "unlock_period":
 { Args: { "p_month": string,"p_reason": string }; Returns: undefined
                            },
