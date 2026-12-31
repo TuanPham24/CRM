@@ -133,8 +133,8 @@ select isnt_empty($$select 1 from public.customers where phone_normalized = '091
   'sale1: nhập khách nguồn "Tự tìm" -> khách thuộc về mình');
 insert into public.customers (full_name, phone, source_id)
 values ('Lead quảng cáo', '0911 222 002', tests.src('facebook'));
-select is_empty($$select 1 from public.customers where phone_normalized = '0911222002'$$,
-  'sale1: nhập lead nguồn Facebook -> vào kho leader, sale1 không còn thấy');
+select isnt_empty($$select 1 from public.customers where phone_normalized = '0911222002'$$,
+  'sale1: tự nhập khách nguồn Facebook -> vẫn là khách của mình (quyết định 31/12/2026)');
 insert into public.customers (full_name, phone, source_id, owner_id)
 values ('Gán cho sale2', '0911 222 003', tests.src('gioi_thieu'), '60000000-0000-4000-8000-0000000000e2');
 insert into public.customers (full_name, phone)
@@ -182,14 +182,14 @@ select throws_ok(
 select is_empty('select 1 from public.audit_log', 'sale1: không đọc được nhật ký');
 
 reset role;
-select is((select owner_id from public.customers where id = '80000000-0000-4000-8000-0000000000a2'), null,
-  'lead Facebook do sale nhập: owner_id = NULL (kho)');
+select is((select owner_id from public.customers where id = '80000000-0000-4000-8000-0000000000a2'),
+  '60000000-0000-4000-8000-0000000000e1'::uuid, 'khách nguồn Facebook do sale tự nhập: thuộc sale đó');
 select is((select owner_id from public.customers where id = '80000000-0000-4000-8000-0000000000a3'),
   '60000000-0000-4000-8000-0000000000e1'::uuid, 'sale1 cố gán khách cho sale2: khách vẫn thuộc sale1 (không gán hộ được)');
-select is((select owner_id from public.customers where id = '80000000-0000-4000-8000-0000000000a4'), null,
-  'sale nhập khách không ghi nguồn: vào kho');
+select is((select owner_id from public.customers where id = '80000000-0000-4000-8000-0000000000a4'),
+  '60000000-0000-4000-8000-0000000000e1'::uuid, 'sale nhập khách không ghi nguồn: thuộc sale đó');
 select is((select created_by from public.customers where id = '80000000-0000-4000-8000-0000000000a2'),
-  '60000000-0000-4000-8000-0000000000e1'::uuid, 'lead vào kho vẫn ghi người nhập');
+  '60000000-0000-4000-8000-0000000000e1'::uuid, 'ghi người nhập');
 select is((select full_name from public.customers where id = '80000000-0000-4000-8000-000000000021'),
   'Nguyễn Thị Hoa', 'khách của sale2 không bị sale1 sửa');
 select is((select consult_status from public.customers where id = '80000000-0000-4000-8000-000000000011'),
@@ -233,9 +233,8 @@ select throws_like(
 
 select tests.login('60000000-0000-4000-8000-0000000000c2');
 select results_eq('select id from tests.my_customers order by id',
-  $$values ('80000000-0000-4000-8000-000000000000'::uuid), ('80000000-0000-4000-8000-000000000041'::uuid),
-           ('80000000-0000-4000-8000-0000000000a2'::uuid), ('80000000-0000-4000-8000-0000000000a4'::uuid)$$,
-  'leader B: thấy khách nhóm B + kho, không thấy khách nhóm A');
+  $$values ('80000000-0000-4000-8000-000000000000'::uuid), ('80000000-0000-4000-8000-000000000041'::uuid)$$,
+  'leader B: thấy khách nhóm B + kho, không thấy khách nhóm A (kể cả khách sale nhóm A tự nhập)');
 
 select tests.login('60000000-0000-4000-8000-0000000000f1');
 select is_empty('select 1 from tests.my_customers', 'marketing: không thấy khách nào');

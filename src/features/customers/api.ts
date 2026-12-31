@@ -133,8 +133,8 @@ export function useCreateCustomer() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async ({ values, includeOwner }: { values: CustomerFormValues; includeOwner: boolean }) => {
-      // Không dùng .select() sau insert: khách sale thêm từ nguồn công ty được đưa vào kho,
-      // sale không còn quyền đọc dòng đó nên đọc lại sẽ bị RLS chặn.
+      // Không dùng .select() sau insert: leader/admin có thể đưa khách vào kho hoặc giao cho người
+      // ngoài phạm vi đọc của mình, đọc lại có thể bị RLS chặn.
       const { error } = await supabase.from('customers').insert(toCustomerInsert(values, includeOwner))
       if (error) throw error
     },
