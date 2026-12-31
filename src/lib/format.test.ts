@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDate, formatDateTime, formatVnd, todayVn } from './format'
+import { formatDate, formatDateTime, formatVnd, personName, todayVn } from './format'
 
 describe('formatVnd', () => {
   it('dùng dấu chấm phân cách hàng nghìn và ký hiệu ₫', () => {
@@ -38,5 +38,15 @@ describe('formatDateTime', () => {
 describe('todayVn', () => {
   it('lấy ngày theo giờ Việt Nam, không theo UTC', () => {
     expect(todayVn(new Date('2026-12-30T20:00:00Z'))).toBe('2026-12-31')
+  })
+})
+
+describe('personName', () => {
+  it('ưu tiên họ tên, thiếu tên thì dùng email, không có gì thì dùng giá trị mặc định', () => {
+    expect(personName({ full_name: 'Nguyễn Văn A', email: 'a@crm.local' })).toBe('Nguyễn Văn A')
+    expect(personName({ full_name: '', email: 'a@crm.local' })).toBe('a@crm.local')
+    expect(personName({ full_name: '   ', email: 'a@crm.local' })).toBe('a@crm.local')
+    expect(personName(null)).toBe('—')
+    expect(personName(undefined, '')).toBe('')
   })
 })

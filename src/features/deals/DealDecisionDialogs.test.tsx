@@ -27,7 +27,7 @@ const deal = {
   amount: 45_000_000,
   contract_signed_date: '2026-01-28',
   customer: { full_name: 'Khách Giả' },
-  owner: { full_name: 'Sale Một' },
+  owner: { full_name: 'Sale Một', email: 'sale1@crm.local' },
 } as Deal
 
 beforeEach(() => vi.clearAllMocks())

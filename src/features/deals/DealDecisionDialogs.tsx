@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { personName } from '@/lib/format'
 import { useEffect, type ReactNode } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -146,7 +147,7 @@ export function DealWonDialog({ open, onOpenChange, deal, mode }: BaseProps & { 
           <DealSummary deal={deal} />{' '}
           {mode === 'submit'
             ? 'Sau khi báo, deal chờ leader duyệt và không sửa được nữa.'
-            : `Doanh số ghi cho ${deal.owner?.full_name ?? 'người phụ trách'}. Khách chuyển sang trạng thái Chốt.`}
+            : `Doanh số ghi cho ${personName(deal.owner, 'người phụ trách')}. Khách chuyển sang trạng thái Chốt.`}
         </>
       }
       formId="deal-won-form"
