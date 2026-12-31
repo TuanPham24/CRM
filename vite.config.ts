@@ -19,7 +19,7 @@ export default defineConfig(({ mode }) => {
     test: {
       environment: 'jsdom',
       setupFiles: ['./src/test/setup.ts'],
-      include: ['src/**/*.test.{ts,tsx}', 'server/**/*.test.ts'],
+      include: ['src/**/*.test.{ts,tsx}', 'server/**/*.test.ts', 'supabase/functions/**/*.test.ts'],
       // Giá trị giả cho test, không phải key thật.
       env: {
         VITE_SUPABASE_URL: 'http://127.0.0.1:54321',

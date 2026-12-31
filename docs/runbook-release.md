@@ -36,8 +36,7 @@ npx.cmd supabase db push --remote --dry-run   # xem trước (thiếu --remote l
 npx.cmd supabase db push --remote
 ```
 
-- `db push` chỉ áp file trong `supabase/migrations/` (9 file, từ `20261229085808_auth_roles_teams.sql` tới
-  `20261230075716_revenue_month_open_period.sql`). **Không** dùng `--include-seed`: `seed.sql` là dữ liệu giả cho local.
+- `db push` chỉ áp file trong `supabase/migrations/` (từ `20261229085808_auth_roles_teams.sql` tới file mới nhất). **Không** dùng `--include-seed`: `seed.sql` là dữ liệu giả cho local.
 - Danh mục nguồn khách (`lead_sources`) và dịch vụ (`deal_services`) được tạo sẵn trong migration.
 
 Kiểm tra: Dashboard → **Advisors → Security Advisor** phải có 0 Errors. Các Warning "Signed-In Users Can Execute
@@ -59,13 +58,29 @@ Làm theo **Bước 1** trong `docs/runbook-create-admin.md` (tắt tự đăng 
   đi qua máy chủ Vercel nên Supabase có thể tính chung một IP (xem `docs/auth-session.md`).
 - **URL Configuration**: điền sau bước 6 khi đã có domain Vercel.
 
+## 4b. Deploy Edge Functions (làm SAU bước 2)
+
+Các function nằm trong `supabase/functions/`. Supabase tự cấp `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
+`SUPABASE_SERVICE_ROLE_KEY` cho function, **không** cần `secrets set` cho các biến này.
+
+```powershell
+npx.cmd supabase functions deploy admin-create-user --no-verify-jwt
+npx.cmd supabase functions deploy export-customers --no-verify-jwt
+npx.cmd supabase functions deploy facebook-webhook --no-verify-jwt   # cần secrets, xem docs/runbook-facebook.md
+```
+
+`--no-verify-jwt` là đúng thiết kế: function tự kiểm tra người gọi (gọi RPC bằng JWT của người gọi: `is_admin`,
+`export_customers`) và cần cho request CORS preflight đi qua. `export-customers` không dùng service role.
+
 ## 5. Tạo admin đầu tiên
 
 Theo `docs/runbook-create-admin.md` (Bước 2, 3). Sau đó đăng nhập CRM bằng admin và tạo phần còn lại trên giao diện:
 
-1. Mời người dùng trên Dashboard (**Authentication → Users → Invite**).
-2. CRM → **Quản trị → Người dùng**: gán vai trò cho từng người.
-3. **Quản trị → Nhóm sale**: nhóm "Sale chung" có sẵn; thêm sale và chọn leader.
+1. CRM → **Quản trị → Người dùng → Tạo tài khoản**: nhập họ tên, email, vai trò (sale, leader, marketing, ban giám
+   đốc), nhóm. Hệ thống hiện **mật khẩu tạm một lần**; gửi cho người dùng qua kênh riêng. Lần đăng nhập đầu họ bắt
+   buộc đặt mật khẩu mới. Admin mới vẫn tạo theo `runbook-create-admin.md`.
+2. Người đã tạo trên Dashboard (nếu có): **Quản trị → Người dùng** → gán vai trò.
+3. **Quản trị → Nhóm sale**: nhóm "Sale chung" có sẵn; sale/leader tạo ở bước 1 tự vào nhóm đã chọn.
 4. **Quản trị → Ngày nghỉ lễ**: nhập lịch nghỉ lễ, Tết năm nay (seed local không lên production).
 
 ## 6. Nối Vercel

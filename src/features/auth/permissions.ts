@@ -35,6 +35,16 @@ export const can = {
   viewSourceReport: (role: Role) => has(role, ['admin', 'director', 'sale_leader', 'marketing']),
   /** Cảnh báo lead quá hạn chăm sóc. */
   viewLeadAlerts: (role: Role) => has(role, ['admin', 'sale_leader']),
+  /** Import khách từ Excel/CSV. */
+  importCustomers: (role: Role) => has(role, ['admin', 'sale_leader']),
+  /** Xuất danh sách khách ra Excel (có ghi nhật ký). */
+  exportCustomers: (role: Role) => has(role, ['admin', 'director']),
+  /** Trang Nhập / xuất dữ liệu. */
+  viewDataTools: (role: Role) => has(role, ['admin', 'sale_leader', 'director']),
+  /** Xem lead Facebook (người nhắn tin vào fanpage). */
+  viewSocialLeads: (role: Role) => has(role, ['admin', 'sale_leader', 'director']),
+  /** Tạo khách / bỏ qua lead Facebook. */
+  handleSocialLeads: (role: Role) => has(role, ['admin', 'sale_leader']),
   /** Quản trị: người dùng, vai trò, nhóm, khóa sổ tháng, ngày nghỉ. */
   manageSystem: (role: Role) => has(role, ['admin']),
   /** Có ít nhất một báo cáo. */
