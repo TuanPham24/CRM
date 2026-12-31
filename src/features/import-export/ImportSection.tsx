@@ -38,6 +38,7 @@ function rowStatus(r: ParsedRow): { label: string; tone: 'ok' | 'warn' | 'error'
   if (r.errors.length > 0) return { label: r.errors.map((e) => ROW_ERROR_LABELS[e]).join(', '), tone: 'error' }
   if (r.duplicate === 'existing') return { label: 'Trùng khách đã có, bỏ qua', tone: 'warn' }
   if (r.duplicate === 'file') return { label: 'Trùng dòng trước trong file, bỏ qua', tone: 'warn' }
+  if (r.source_unrecognized) return { label: `Hợp lệ (nguồn “${r.source_unrecognized}” lạ, dùng nguồn mặc định)`, tone: 'ok' }
   return { label: 'Hợp lệ', tone: 'ok' }
 }
 
@@ -135,6 +136,7 @@ export function ImportSection() {
       errors: p.filter((r) => r.errors.length > 0).length,
       existing: p.filter((r) => r.errors.length === 0 && r.duplicate === 'existing').length,
       inFile: p.filter((r) => r.errors.length === 0 && r.duplicate === 'file').length,
+      defaultedSource: p.filter((r) => isImportable(r) && r.source_unrecognized).length,
     }
   }, [step])
 
@@ -248,6 +250,12 @@ export function ImportSection() {
             {summary.existing > 0 && <Badge variant="outline">{summary.existing} trùng khách đã có</Badge>}
             {summary.inFile > 0 && <Badge variant="outline">{summary.inFile} trùng trong file</Badge>}
           </div>
+          {summary.defaultedSource > 0 && (
+            <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              {summary.defaultedSource} dòng có nguồn không khớp danh sách nguồn của CRM, sẽ dùng nguồn mặc định. Muốn giữ
+              chữ gốc thì quay lại bước ghép cột và ghép cột đó vào “Chiến dịch”.
+            </p>
+          )}
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={onlyProblems} onChange={(e) => setOnlyProblems(e.target.checked)} />
             Chỉ hiện dòng lỗi / trùng

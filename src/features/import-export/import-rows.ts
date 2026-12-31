@@ -51,7 +51,8 @@ export function guessMapping(headers: string[]): ColumnMapping {
   const mapping = {} as ColumnMapping
   for (const { key } of IMPORT_FIELDS) {
     let idx = folded.findIndex((h, i) => !used.has(i) && SYNONYMS[key].includes(h))
-    if (idx === -1) idx = folded.findIndex((h, i) => !used.has(i) && h !== '' && SYNONYMS[key].some((s) => s.length > 3 && h.includes(s)))
+    // "Nguồn" chỉ ghép khi tiêu đề trùng hẳn: cột kiểu "Bạn biết workshop qua nguồn nào?" thường chứa chữ tự do.
+    if (idx === -1 && key !== 'source') idx = folded.findIndex((h, i) => !used.has(i) && h !== '' && SYNONYMS[key].some((s) => s.length > 3 && h.includes(s)))
     if (idx !== -1) used.add(idx)
     mapping[key] = idx
   }
@@ -59,6 +60,41 @@ export function guessMapping(headers: string[]): ColumnMapping {
 }
 
 export type LeadSourceOption = { id: string; name: string; code?: string }
+
+/** Cách viết thường gặp trong file của sale/marketing -> mã nguồn (đã bỏ dấu, chữ thường). */
+const SOURCE_ALIASES: Array<[code: string, words: string[]]> = [
+  ['facebook', ['facebook', 'fb', 'face', 'fanpage', 'messenger', 'meta']],
+  ['tiktok', ['tiktok', 'tik tok', 'tt']],
+  ['website', ['website', 'web', 'landing page', 'landing', 'form', 'google form']],
+  ['zalo', ['zalo', 'zl']],
+  ['gioi_thieu', ['gioi thieu', 'ban be gioi thieu', 'nguoi quen', 'nguoi quen gioi thieu', 'referral']],
+  ['tu_tim', ['tu tim', 'tu khai thac']],
+  ['su_kien', ['su kien', 'workshop', 'event', 'hoi thao', 'offline']],
+  ['partner', ['partner', 'ctv', 'cong tac vien', 'doi tac']],
+  ['khac', ['khac', 'other']],
+]
+
+/**
+ * Nhận ra nguồn từ chữ trong file: trùng tên/mã nguồn, trùng cách viết thường gặp, hoặc chứa nguyên một
+ * cách viết đó (ví dụ "Fanpage NetViet" -> Facebook). Không nhận ra thì trả '' (dùng nguồn mặc định).
+ */
+export function resolveSource(raw: string, sources: LeadSourceOption[]): string {
+  const value = fold(raw)
+  if (value === '') return ''
+  const byCode = new Map(sources.filter((s) => s.code).map((s) => [s.code as string, s.id]))
+  for (const s of sources) {
+    if (fold(s.name) === value || (s.code && fold(s.code) === value)) return s.id
+  }
+  for (const [code, words] of SOURCE_ALIASES) {
+    if (words.includes(value) && byCode.has(code)) return byCode.get(code) as string
+  }
+  const tokens = ` ${value} `
+  for (const [code, words] of SOURCE_ALIASES) {
+    if (!byCode.has(code)) continue
+    if (words.some((w) => w.length >= 4 && tokens.includes(` ${w} `))) return byCode.get(code) as string
+  }
+  return ''
+}
 
 export type ParsedRow = {
   /** Số dòng trong file (dòng tiêu đề là 1). */
@@ -76,13 +112,15 @@ export type ParsedRow = {
   marketing_consent: boolean
   /** Mã lỗi (rỗng = hợp lệ). */
   errors: RowError[]
+  /** Chữ ở cột "Nguồn" không nhận ra: dòng vẫn nhập, dùng nguồn mặc định. */
+  source_unrecognized: string | null
   /** Trùng với dòng trước trong file / với khách đã có. */
   duplicate: 'file' | 'existing' | null
   phone_normalized: string | null
   email_normalized: string | null
 }
 
-export type RowError = 'missing_name' | 'name_too_long' | 'missing_contact' | 'invalid_phone' | 'invalid_email' | 'unknown_source' | 'invalid_date' | 'too_long'
+export type RowError = 'missing_name' | 'name_too_long' | 'missing_contact' | 'invalid_phone' | 'invalid_email' | 'invalid_date' | 'too_long'
 
 export const ROW_ERROR_LABELS: Record<RowError | 'invalid_source' | 'invalid_name', string> = {
   missing_name: 'Thiếu họ tên',
@@ -91,7 +129,6 @@ export const ROW_ERROR_LABELS: Record<RowError | 'invalid_source' | 'invalid_nam
   missing_contact: 'Cần SĐT hoặc email',
   invalid_phone: 'SĐT không hợp lệ',
   invalid_email: 'Email không hợp lệ',
-  unknown_source: 'Không nhận ra nguồn',
   invalid_source: 'Nguồn không hợp lệ',
   invalid_date: 'Ngày không hợp lệ',
   too_long: 'Có ô quá dài',
@@ -132,11 +169,6 @@ export function buildRows(
   sources: LeadSourceOption[],
   existing: { phones: Set<string>; emails: Set<string> } = { phones: new Set(), emails: new Set() },
 ): ParsedRow[] {
-  const sourceByName = new Map<string, string>()
-  for (const s of sources) {
-    sourceByName.set(fold(s.name), s.id)
-    if (s.code) sourceByName.set(fold(s.code), s.id)
-  }
   const seenPhones = new Set<string>()
   const seenEmails = new Set<string>()
   const out: ParsedRow[] = []
@@ -156,12 +188,9 @@ export function buildRows(
     if (phone !== '' && !isValidPhone(phone)) errors.push('invalid_phone')
     if (email !== '' && (email.length > 254 || !z.email().safeParse(email).success)) errors.push('invalid_email')
 
-    let source_id = ''
     const sourceRaw = get('source')
-    if (sourceRaw !== '') {
-      source_id = sourceByName.get(fold(sourceRaw)) ?? ''
-      if (!source_id) errors.push('unknown_source')
-    }
+    const source_id = resolveSource(sourceRaw, sources)
+    const source_unrecognized = sourceRaw !== '' && source_id === '' ? sourceRaw.slice(0, 60) : null
 
     let collected_at = ''
     const dateRaw = get('collected_at')
@@ -205,6 +234,7 @@ export function buildRows(
       collected_at,
       marketing_consent: TRUE_VALUES.has(fold(get('marketing_consent'))),
       errors,
+      source_unrecognized,
       duplicate,
       phone_normalized,
       email_normalized,
