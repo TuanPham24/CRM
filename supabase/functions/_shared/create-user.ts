@@ -33,6 +33,17 @@ export function parseCreateUserInput(body: unknown): { ok: true; value: CreateUs
   return { ok: true, value: { email, full_name: fullName, role: role as CreatableRole, team_id: teamId } }
 }
 
+/** Đặt lại mật khẩu: body { action: 'reset_password', user_id }. */
+export function parseResetPasswordInput(body: unknown): { ok: true; userId: string } | { ok: false; error: string } {
+  if (!body || typeof body !== 'object') return { ok: false, error: 'invalid_body' }
+  const userId = (body as Record<string, unknown>).user_id
+  if (typeof userId !== 'string' || !UUID_RE.test(userId)) return { ok: false, error: 'invalid_user' }
+  return { ok: true, userId: userId.toLowerCase() }
+}
+
+export const isResetPasswordRequest = (body: unknown): boolean =>
+  !!body && typeof body === 'object' && (body as Record<string, unknown>).action === 'reset_password'
+
 // Bỏ ký tự dễ nhầm (0/O, 1/l/I) để đọc cho người mới qua điện thoại không sai.
 const LETTERS = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ'
 const DIGITS = '23456789'

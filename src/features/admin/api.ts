@@ -107,7 +107,7 @@ export function useHolidays(year: number) {
 export type RoleChange = {
   id: string
   user_id: string
-  action: 'set_role' | 'deactivate' | 'reactivate' | 'add_to_team' | 'remove_from_team' | 'create_team'
+  action: 'set_role' | 'deactivate' | 'reactivate' | 'add_to_team' | 'remove_from_team' | 'create_team' | 'reset_password'
   old_value: string | null
   new_value: string | null
   reason: string | null
@@ -259,5 +259,34 @@ export function useCreateUser() {
       void queryClient.invalidateQueries({ queryKey: ['admin', 'users'] })
       void queryClient.invalidateQueries({ queryKey: ['admin', 'role-history'] })
     },
+  })
+}
+
+/** Lỗi trả về từ Edge Function: lấy mã lỗi ngắn trong body. */
+async function functionErrorBody(error: unknown): Promise<{ error?: string; message?: string }> {
+  const ctx = (error as { context?: unknown }).context
+  return ctx instanceof Response ? ((await ctx.json().catch(() => ({}))) as { error?: string; message?: string }) : {}
+}
+
+/**
+ * Admin đặt lại mật khẩu tạm cho nhân viên (không áp dụng cho admin). Phiên cũ của người đó bị đăng xuất,
+ * lần đăng nhập tới bắt đổi mật khẩu. Mật khẩu tạm chỉ trả về một lần, không lưu vào cache.
+ */
+export function useResetPassword() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (userId: string): Promise<{ temp_password: string }> => {
+      const { data, error } = await supabase.functions.invoke<{ temp_password: string }>('admin-create-user', {
+        body: { action: 'reset_password', user_id: userId },
+      })
+      if (error) {
+        const body = await functionErrorBody(error)
+        if (body.error === 'reset_rejected') throw { code: 'P0001', message: body.message ?? '' }
+        throw { code: body.error === 'forbidden' ? '42501' : (body.error ?? 'unknown') }
+      }
+      if (!data) throw { code: 'unknown' }
+      return data
+    },
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: ['admin', 'role-history'] }),
   })
 }

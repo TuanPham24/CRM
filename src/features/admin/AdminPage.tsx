@@ -18,6 +18,7 @@ const ACTION_LABELS: Record<RoleChange['action'], string> = {
   add_to_team: 'Thêm vào nhóm',
   remove_from_team: 'Bỏ khỏi nhóm',
   create_team: 'Tạo nhóm',
+  reset_password: 'Đặt lại mật khẩu',
 }
 
 function roleText(v: string | null) {

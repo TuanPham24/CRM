@@ -432,6 +432,9 @@ isOneToOne: true
 "admin_create_team":
 { Args: { "p_name": string }; Returns: string
                            },
+"admin_prepare_password_reset":
+{ Args: { "p_user_id": string }; Returns: undefined
+                           },
 "admin_remove_team_member":
 { Args: { "p_team_id": string,"p_user_id": string }; Returns: undefined
                            },

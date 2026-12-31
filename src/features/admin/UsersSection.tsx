@@ -1,4 +1,4 @@
-import { Lock, LockOpen, UserCog, UserPlus } from 'lucide-react'
+import { KeyRound, Lock, LockOpen, UserCog, UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -14,8 +14,9 @@ import { options, ROLE_LABELS, type AppRole } from '@/lib/labels'
 import { useAdminUsers, useSetUserActive, useSetUserRole, useTeams, type AdminUser } from './api'
 import { ConfirmReasonDialog } from './ConfirmReasonDialog'
 import { CreateUserDialog } from './CreateUserDialog'
+import { ResetPasswordDialog } from './ResetPasswordDialog'
 
-type Action = { kind: 'role' | 'lock' | 'unlock'; user: AdminUser } | null
+type Action = { kind: 'role' | 'lock' | 'unlock' | 'reset'; user: AdminUser } | null
 
 function normalize(s: string) {
   return s.normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/đ/gi, 'd').toLowerCase()
@@ -123,6 +124,12 @@ export function UsersSection() {
                           <UserCog className="size-4" />
                           Vai trò
                         </Button>
+                        {u.is_active && u.role !== 'admin' && (
+                          <Button size="sm" variant="outline" onClick={() => setAction({ kind: 'reset', user: u })}>
+                            <KeyRound className="size-4" />
+                            Đặt lại MK
+                          </Button>
+                        )}
                         {u.is_active ? (
                           <Button size="sm" variant="outline" onClick={() => setAction({ kind: 'lock', user: u })}>
                             <Lock className="size-4" />
@@ -159,6 +166,7 @@ export function UsersSection() {
       </div>
 
       {creating && <CreateUserDialog open onOpenChange={setCreating} />}
+      {action?.kind === 'reset' && <ResetPasswordDialog user={action.user} onOpenChange={close} />}
 
       {action?.kind === 'role' && (
         <ConfirmReasonDialog

@@ -48,6 +48,10 @@ export function toUserMessage(error: unknown): string {
       return 'Bộ lọc không hợp lệ'
     case 'email_exists':
       return 'Email này đã có tài khoản'
+    case 'forbidden_target':
+      return 'Không đặt lại mật khẩu cho tài khoản admin từ đây. Làm theo runbook trên Supabase Dashboard.'
+    case 'reset_failed':
+      return 'Chưa đặt lại được mật khẩu, vui lòng thử lại'
     case 'PGRST116':
       return 'Không tìm thấy dữ liệu hoặc bạn không có quyền xem'
   }
