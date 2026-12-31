@@ -65,10 +65,11 @@ Các function nằm trong `supabase/functions/`. Supabase tự cấp `SUPABASE_U
 
 ```powershell
 npx.cmd supabase functions deploy admin-create-user --no-verify-jwt
+npx.cmd supabase functions deploy export-customers --no-verify-jwt
 ```
 
-`--no-verify-jwt` là đúng thiết kế: function tự kiểm tra người gọi là admin (gọi RPC `is_admin` bằng JWT của
-người gọi) và cần cho request CORS preflight đi qua.
+`--no-verify-jwt` là đúng thiết kế: function tự kiểm tra người gọi (gọi RPC bằng JWT của người gọi: `is_admin`,
+`export_customers`) và cần cho request CORS preflight đi qua. `export-customers` không dùng service role.
 
 ## 5. Tạo admin đầu tiên
 

@@ -44,6 +44,8 @@ export function toUserMessage(error: unknown): string {
     case 'invalid_full_name':
     case 'invalid_team':
       return 'Dữ liệu không hợp lệ, vui lòng kiểm tra lại'
+    case 'invalid_filters':
+      return 'Bộ lọc không hợp lệ'
     case 'email_exists':
       return 'Email này đã có tài khoản'
     case 'PGRST116':

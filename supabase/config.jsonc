@@ -475,7 +475,8 @@
   // Edge Functions tự kiểm tra JWT bên trong (RPC is_admin) hoặc chữ ký webhook,
   // nên tắt verify_jwt ở gateway để preflight CORS / webhook Facebook đi qua được.
   "functions": {
-    "admin-create-user": { "verify_jwt": false }
+    "admin-create-user": { "verify_jwt": false },
+    "export-customers": { "verify_jwt": false }
   },
 
   "analytics": {

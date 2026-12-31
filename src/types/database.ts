@@ -143,6 +143,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"export_logs": {
+                  Row: {
+                    "created_at": string,"created_by": string,"filters": NonNullable<Json>,"id": string,"row_count": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by": string,"filters"?: NonNullable<Json>,"id"?: string,"row_count": number,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string,"filters"?: NonNullable<Json>,"id"?: string,"row_count"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"holidays": {
                   Row: {
                     "created_at": string,"created_by": string | null,"holiday_date": string,"id": string,"name": string,"updated_at": string
@@ -419,6 +433,9 @@ isOneToOne: true
                            },
 "current_app_role":
 { Args: Record<PropertyKey, never>; Returns: Database["public"]['Enums']["app_role"]
+                           },
+"export_customers":
+{ Args: { "p_filters"?: Json }; Returns: Json
                            },
 "handover_user_customers":
 { Args: { "p_from_user_id": string,"p_reason": string,"p_to_user_id": string }; Returns: number
