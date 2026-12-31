@@ -22,6 +22,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/deal', label: 'Deal', visible: can.viewDeals },
   { to: '/canh-bao-lead', label: 'Cảnh báo lead', visible: can.viewLeadAlerts },
   { to: '/bao-cao', label: 'Báo cáo', visible: can.viewReports },
+  { to: '/nhap-xuat', label: 'Nhập / xuất', visible: can.viewDataTools },
   { to: '/quan-tri', label: 'Quản trị', visible: can.manageSystem },
 ]
 
