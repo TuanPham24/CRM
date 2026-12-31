@@ -1,4 +1,5 @@
 import { ArrowLeft, Pencil, Plus, UserRoundCog } from 'lucide-react'
+import { personName } from '@/lib/format'
 import { useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -137,7 +138,7 @@ export function CustomerDetailPage() {
             <ConsultStatusBadge status={c.consult_status} />
             {c.potential_level && <Badge variant="outline">Tiềm năng {POTENTIAL_LEVEL_LABELS[c.potential_level].toLowerCase()}</Badge>}
             <span>
-              Phụ trách: {c.owner_id ? c.owner?.full_name ?? '—' : 'Chưa giao (trong kho)'}
+              Phụ trách: {c.owner_id ? personName(c.owner) : 'Chưa giao (trong kho)'}
             </span>
           </div>
         </div>

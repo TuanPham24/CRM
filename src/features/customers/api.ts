@@ -17,7 +17,7 @@ export type CustomerFilters = {
 
 /** Chỉ lấy các cột cần cho bảng danh sách (không lấy ghi chú, địa chỉ…). */
 const LIST_COLUMNS =
-  'id, full_name, phone, email, company_name, consult_status, potential_level, owner_id, updated_at, last_activity_at, owner:profiles!customers_owner_id_fkey(full_name)'
+  'id, full_name, phone, email, company_name, consult_status, potential_level, owner_id, updated_at, last_activity_at, owner:profiles!customers_owner_id_fkey(full_name, email)'
 
 export type CustomerListItem = {
   id: string
@@ -30,7 +30,7 @@ export type CustomerListItem = {
   owner_id: string | null
   updated_at: string
   last_activity_at: string | null
-  owner: { full_name: string } | null
+  owner: { full_name: string; email: string } | null
 }
 
 export type CustomerListResult = {
@@ -160,7 +160,7 @@ export function useUpdateCustomer(id: string) {
 }
 
 const DETAIL_COLUMNS =
-  'id, full_name, phone, email, company_name, job_title, province, need_summary, source_id, campaign, collected_at, legal_basis, marketing_consent, consent_at, unsubscribed_at, consult_status, potential_level, expected_close_date, owner_id, assigned_at, last_activity_at, created_at, updated_at, owner:profiles!customers_owner_id_fkey(full_name), source:lead_sources(name)'
+  'id, full_name, phone, email, company_name, job_title, province, need_summary, source_id, campaign, collected_at, legal_basis, marketing_consent, consent_at, unsubscribed_at, consult_status, potential_level, expected_close_date, owner_id, assigned_at, last_activity_at, created_at, updated_at, owner:profiles!customers_owner_id_fkey(full_name, email), source:lead_sources(name)'
 
 export type CustomerDetail = {
   id: string
@@ -186,7 +186,7 @@ export type CustomerDetail = {
   last_activity_at: string | null
   created_at: string
   updated_at: string
-  owner: { full_name: string } | null
+  owner: { full_name: string; email: string } | null
   source: { name: string } | null
 }
 

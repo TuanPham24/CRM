@@ -53,3 +53,11 @@ export function todayVn(now: Date = new Date()): string {
   const p = vnParts(now.toISOString())
   return p ? `${p.year}-${p.month}-${p.day}` : ''
 }
+
+/** Tên hiển thị của người dùng: họ tên, thiếu thì email (tài khoản tạo trên Dashboard có thể chưa có họ tên). */
+export function personName(
+  person: { full_name?: string | null; email?: string | null } | null | undefined,
+  fallback = '—',
+): string {
+  return person?.full_name?.trim() || person?.email?.trim() || fallback
+}

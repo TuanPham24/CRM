@@ -1,4 +1,5 @@
 import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-table'
+import { personName } from '@/lib/format'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -74,7 +75,7 @@ const columns = helper.columns([
   }),
   helper.accessor('stage', { header: 'Giai đoạn', cell: (info) => <DealStageBadge stage={info.getValue()} /> }),
   helper.display({ id: 'date', header: 'Ngày', cell: (info) => <DateCell deal={info.row.original} /> }),
-  helper.accessor((row) => row.owner?.full_name ?? '', {
+  helper.accessor((row) => personName(row.owner, ''), {
     id: 'owner',
     header: 'Người phụ trách',
     cell: (info) => <span className="whitespace-nowrap">{info.getValue() || '—'}</span>,

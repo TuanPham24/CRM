@@ -7,7 +7,7 @@ export const DEALS_PAGE_SIZE = 25
 
 /** Cột cho danh sách deal. Tên khách lấy qua RLS của customers (null nếu không còn quyền xem khách). */
 const DEAL_COLUMNS =
-  'id, customer_id, title, service_id, stage, expected_close_date, list_amount, discount_amount, vat_rate_percent, amount, vat_amount, total_amount, contract_signed_date, revenue_month, owner_id, credited_to, submitted_at, lost_reason, lost_note, updated_at, customer:customers(full_name), owner:profiles!deals_owner_id_fkey(full_name), service:deal_services(name)'
+  'id, customer_id, title, service_id, stage, expected_close_date, list_amount, discount_amount, vat_rate_percent, amount, vat_amount, total_amount, contract_signed_date, revenue_month, owner_id, credited_to, submitted_at, lost_reason, lost_note, updated_at, customer:customers(full_name), owner:profiles!deals_owner_id_fkey(full_name, email), service:deal_services(name)'
 
 export type Deal = {
   id: string
@@ -31,7 +31,7 @@ export type Deal = {
   lost_note: string | null
   updated_at: string
   customer: { full_name: string } | null
-  owner: { full_name: string } | null
+  owner: { full_name: string; email: string } | null
   service: { name: string } | null
 }
 

@@ -1,4 +1,5 @@
 import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-table'
+import { personName } from '@/lib/format'
 import { ChevronLeft, ChevronRight, Plus, Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
@@ -54,7 +55,7 @@ const columns = helper.columns([
       return v ? <Badge variant="outline">{POTENTIAL_LEVEL_LABELS[v]}</Badge> : null
     },
   }),
-  helper.accessor((row) => row.owner?.full_name ?? '', {
+  helper.accessor((row) => personName(row.owner, ''), {
     id: 'owner',
     header: 'Người phụ trách',
     cell: (info) =>
