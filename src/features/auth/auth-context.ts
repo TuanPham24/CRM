@@ -7,6 +7,8 @@ export type CurrentUser = {
   fullName: string
   /** NULL khi tài khoản bị khóa hoặc chưa được cấp vai trò. */
   role: AppRole | null
+  /** Tài khoản do admin tạo với mật khẩu tạm: phải đổi mật khẩu trước khi dùng. */
+  mustChangePassword: boolean
 }
 
 export type AuthState =

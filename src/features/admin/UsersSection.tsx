@@ -1,4 +1,4 @@
-import { Lock, LockOpen, UserCog } from 'lucide-react'
+import { Lock, LockOpen, UserCog, UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -13,6 +13,7 @@ import { formatDate } from '@/lib/format'
 import { options, ROLE_LABELS, type AppRole } from '@/lib/labels'
 import { useAdminUsers, useSetUserActive, useSetUserRole, useTeams, type AdminUser } from './api'
 import { ConfirmReasonDialog } from './ConfirmReasonDialog'
+import { CreateUserDialog } from './CreateUserDialog'
 
 type Action = { kind: 'role' | 'lock' | 'unlock'; user: AdminUser } | null
 
@@ -29,6 +30,7 @@ export function UsersSection() {
   const [action, setAction] = useState<Action>(null)
   const [newRole, setNewRole] = useState<AppRole>('sale')
   const [search, setSearch] = useState('')
+  const [creating, setCreating] = useState(false)
 
   const teamName = new Map((teams.data ?? []).map((t) => [t.id, t.name]))
   const q = normalize(search.trim())
@@ -41,20 +43,26 @@ export function UsersSection() {
     <div className="space-y-4">
       <Alert>
         <AlertDescription>
-          Tạo tài khoản mới: chủ dự án/admin mời người dùng trên Supabase Dashboard (Authentication → Users). Người mới
-          xuất hiện ở đây với “Chưa có vai trò”, admin gán vai trò để họ dùng được hệ thống. Khi nhân viên nghỉ việc:
-          khóa tài khoản (không xóa), rồi leader chuyển khách của họ cho sale khác.
+          Bấm “Tạo tài khoản” để tạo sale, leader, marketing hoặc ban giám đốc: hệ thống cấp mật khẩu tạm và bắt
+          người dùng đổi ở lần đăng nhập đầu. Khi nhân viên nghỉ việc: khóa tài khoản (không xóa), rồi leader chuyển
+          khách của họ cho sale khác.
         </AlertDescription>
       </Alert>
 
-      <div className="max-w-sm">
-        <Input
-          type="search"
-          aria-label="Tìm người dùng"
-          placeholder="Tìm theo tên hoặc email"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="w-full max-w-sm">
+          <Input
+            type="search"
+            aria-label="Tìm người dùng"
+            placeholder="Tìm theo tên hoặc email"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
+        <Button onClick={() => setCreating(true)}>
+          <UserPlus className="size-4" />
+          Tạo tài khoản
+        </Button>
       </div>
 
       {users.isError && (
@@ -149,6 +157,8 @@ export function UsersSection() {
           </TableBody>
         </Table>
       </div>
+
+      {creating && <CreateUserDialog open onOpenChange={setCreating} />}
 
       {action?.kind === 'role' && (
         <ConfirmReasonDialog

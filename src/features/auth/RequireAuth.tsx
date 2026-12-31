@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { useAuth } from './auth-context'
+import { ChangePasswordPage } from './ChangePasswordPage'
 
 export function FullPageMessage({ children }: { children: ReactNode }) {
   return (
@@ -41,6 +42,10 @@ export function RequireAuth({ children }: { children: ReactNode }) {
         </Button>
       </FullPageMessage>
     )
+  }
+
+  if (auth.user.mustChangePassword) {
+    return <ChangePasswordPage email={auth.user.email} />
   }
 
   return children

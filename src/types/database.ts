@@ -219,14 +219,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"deactivated_at": string | null,"email": string,"full_name": string,"id": string,"is_active": boolean,"updated_at": string
+                    "created_at": string,"created_by": string | null,"deactivated_at": string | null,"email": string,"full_name": string,"id": string,"is_active": boolean,"must_change_password": boolean,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"deactivated_at"?: string | null,"email"?: string,"full_name"?: string,"id": string,"is_active"?: boolean,"updated_at"?: string
+                    "created_at"?: string,"created_by"?: string | null,"deactivated_at"?: string | null,"email"?: string,"full_name"?: string,"id": string,"is_active"?: boolean,"must_change_password"?: boolean,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"deactivated_at"?: string | null,"email"?: string,"full_name"?: string,"id"?: string,"is_active"?: boolean,"updated_at"?: string
+                    "created_at"?: string,"created_by"?: string | null,"deactivated_at"?: string | null,"email"?: string,"full_name"?: string,"id"?: string,"is_active"?: boolean,"must_change_password"?: boolean,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -335,6 +335,9 @@ isOneToOne: true
 "admin_set_user_role":
 { Args: { "p_reason"?: string,"p_role": Database["public"]['Enums']["app_role"],"p_user_id": string }; Returns: undefined
                            },
+"admin_setup_new_user":
+{ Args: { "p_role": Database["public"]['Enums']["app_role"],"p_team_id"?: string,"p_user_id": string }; Returns: undefined
+                           },
 "apply_owner_change":
 { Args: { "p_action": string,"p_customer_id": string,"p_from": string,"p_reason": string,"p_to": string }; Returns: undefined
                            },
@@ -355,6 +358,9 @@ isOneToOne: true
                            },
 "can_work_on_owner":
 { Args: { "p_owner": string }; Returns: boolean
+                           },
+"clear_must_change_password":
+{ Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "current_app_role":
 { Args: Record<PropertyKey, never>; Returns: Database["public"]['Enums']["app_role"]

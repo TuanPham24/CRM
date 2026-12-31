@@ -34,6 +34,18 @@ export function toUserMessage(error: unknown): string {
     case 'forbidden':
     case 'invalid_request':
       return 'Yêu cầu không hợp lệ, vui lòng tải lại trang'
+    case 'same_password':
+      return 'Mật khẩu mới phải khác mật khẩu hiện tại'
+    case 'weak_password':
+      return 'Mật khẩu quá yếu: tối thiểu 10 ký tự, có cả chữ và số'
+    case 'invalid_email':
+      return 'Email không hợp lệ'
+    case 'invalid_role':
+    case 'invalid_full_name':
+    case 'invalid_team':
+      return 'Dữ liệu không hợp lệ, vui lòng kiểm tra lại'
+    case 'email_exists':
+      return 'Email này đã có tài khoản'
     case 'PGRST116':
       return 'Không tìm thấy dữ liệu hoặc bạn không có quyền xem'
   }

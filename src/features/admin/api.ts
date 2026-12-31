@@ -225,3 +225,39 @@ export function useDeleteHoliday() {
     [['admin', 'holidays'], ['reports', 'lead-alerts']],
   )
 }
+
+export type CreateUserValues = {
+  email: string
+  full_name: string
+  role: 'sale' | 'sale_leader' | 'director' | 'marketing'
+  team_id: string | null
+}
+export type CreatedUser = { user_id: string; email: string; temp_password: string }
+
+/**
+ * Tạo tài khoản qua Edge Function admin-create-user (chỉ admin; function tự kiểm tra quyền).
+ * Mật khẩu tạm chỉ trả về một lần, không lưu vào cache.
+ */
+export function useCreateUser() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (values: CreateUserValues): Promise<CreatedUser> => {
+      const { data, error } = await supabase.functions.invoke<CreatedUser>('admin-create-user', { body: values })
+      if (error) {
+        const ctx = (error as { context?: unknown }).context
+        const body =
+          ctx instanceof Response ? ((await ctx.json().catch(() => ({}))) as { error?: string; message?: string }) : {}
+        if (body.error === 'setup_failed') {
+          throw { code: 'P0001', message: `Đã tạo tài khoản nhưng chưa gán được vai trò: ${body.message ?? ''}. Hãy gán vai trò thủ công.` }
+        }
+        throw { code: body.error ?? 'unknown' }
+      }
+      if (!data) throw { code: 'unknown' }
+      return data
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'users'] })
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'role-history'] })
+    },
+  })
+}
