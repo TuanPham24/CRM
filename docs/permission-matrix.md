@@ -53,16 +53,19 @@ Tài liệu này cập nhật theo từng module. Mỗi dòng phải có test pg
 
 Tài khoản bị khóa / chưa có vai trò: không thấy khách nào, kể cả khách cũ của mình.
 
-### Sale tự nhập khách: định tuyến theo nguồn (đã chốt 29/12/2026)
+### Khách thuộc về ai khi thêm mới (đã chốt lại 31/12/2026)
 
-| Nguồn khách | Khách thuộc về |
+| Cách khách vào hệ thống | Khách thuộc về |
 |---|---|
-| `lead_sources.is_self_sourced = true` ("Giới thiệu", "Tự tìm") | Sale nhập khách |
-| Nguồn công ty (Facebook, TikTok, Website, Zalo, Sự kiện, Partner, Khác) hoặc không ghi nguồn | Kho leader (`owner_id = NULL`) |
+| Sale tự nhập (mọi nguồn) | Chính sale đó |
+| Leader / admin thêm tay | Người được chọn, hoặc kho (`owner_id = NULL`) |
+| Lead marketing: import, fanpage Messenger, Facebook Lead Ads, form/link | Kho leader, leader phân bổ |
 
-- Trigger `customers_before_insert` tự đặt `owner_id`, sale không gán khách hộ người khác được. RLS kiểm tra lại lần nữa.
-- Vẫn ghi `created_by` = sale đã nhập, để leader biết ai mang lead về.
-- Admin đổi `is_self_sourced` của một nguồn trong bảng `lead_sources`.
+- Trigger `customers_before_insert` đặt `owner_id = auth.uid()` khi người nhập là sale; sale không gán khách hộ người
+  khác và không đẩy khách vào kho được. RLS kiểm tra lại lần nữa.
+- Luôn ghi `created_by` = người đã nhập.
+- Thay quy tắc cũ (29/12/2026: định tuyến theo `lead_sources.is_self_sourced`). Cột `is_self_sourced` còn giữ nhưng
+  không dùng để định tuyến nữa.
 
 ### Chặn trùng
 
@@ -71,7 +74,7 @@ Tài khoản bị khóa / chưa có vai trò: không thấy khách nào, kể c�
 
 ### Ghi chú cho frontend
 
-- Sale nhập lead nguồn công ty: gửi với `Prefer: return=minimal` (không `.select()` sau `.insert()`), vì khách vào kho nên sale không đọc lại được. Báo: "Đã chuyển lead vào kho, leader sẽ phân bổ".
+- Thêm khách gửi với `Prefer: return=minimal` (không `.select()` sau `.insert()`): leader/admin có thể đưa khách vào kho hoặc giao cho người ngoài phạm vi đọc của mình.
 - Lỗi `23505` + `customers_phone_unique` / `customers_email_unique`: báo "Khách đã có trong hệ thống, vui lòng liên hệ leader".
 - Tìm kiếm dùng RPC `search_customers(p_query, p_limit, p_offset)`: không phân biệt dấu, tối đa 100 dòng mỗi trang, RLS áp dụng như đọc bảng.
 - Không tự đặt `id`, `owner_id` (với sale), `created_by`, `deleted_at`: không được cấp quyền ghi các cột này.

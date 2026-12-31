@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, type ReactNode } from 'react'
-import { useForm, useWatch } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
@@ -57,7 +57,7 @@ export function CustomerFormDialog(props: Props) {
   const { open, onOpenChange } = props
   const user = useCurrentUser()
   const isEdit = props.mode === 'edit'
-  // Sale thêm khách: DB tự quyết người phụ trách theo nguồn. Leader/admin chọn người phụ trách.
+  // Sale thêm khách: DB luôn gán cho chính sale đó. Leader/admin chọn người phụ trách (hoặc để vào kho).
   const chooseOwner = !isEdit && (user.role === 'admin' || user.role === 'sale_leader')
 
   const sources = useLeadSources()
@@ -80,10 +80,6 @@ export function CustomerFormDialog(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
-  const sourceId = useWatch({ control: form.control, name: 'source_id' })
-  const selectedSource = sources.data?.find((s) => s.id === sourceId)
-  const goesToPool = user.role === 'sale' && !isEdit && selectedSource && !selectedSource.is_self_sourced
-
   const onSubmit = form.handleSubmit(async (values) => {
     try {
       if (isEdit) {
@@ -91,11 +87,7 @@ export function CustomerFormDialog(props: Props) {
         toast.success('Đã lưu thông tin khách')
       } else {
         await createMutation.mutateAsync({ values, includeOwner: chooseOwner })
-        toast.success(
-          goesToPool
-            ? 'Đã thêm khách vào kho lead chung. Trưởng nhóm sẽ phân bổ.'
-            : 'Đã thêm khách',
-        )
+        toast.success('Đã thêm khách')
       }
       onOpenChange(false)
     } catch (e) {
@@ -145,12 +137,6 @@ export function CustomerFormDialog(props: Props) {
               ))}
             </NativeSelect>
           </Field>
-          {goesToPool && (
-            <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900 sm:col-span-2">
-              Khách từ nguồn công ty sẽ vào <strong>kho lead chung</strong> để trưởng nhóm phân bổ.
-              Sau khi lưu, bạn sẽ không thấy khách này cho tới khi được giao.
-            </p>
-          )}
           <Field id="campaign" label="Chiến dịch" error={errors.campaign?.message}>
             <Input id="campaign" {...r('campaign')} />
           </Field>
