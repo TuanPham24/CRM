@@ -31,6 +31,14 @@ describe('can', () => {
     expect(can.viewDataTools('sale')).toBe(false)
     expect(can.viewDataTools('marketing')).toBe(false)
   })
+
+  it('lead Facebook: admin, leader xử lý; ban giám đốc chỉ xem; sale, marketing không thấy', () => {
+    expect(can.handleSocialLeads('sale_leader')).toBe(true)
+    expect(can.viewSocialLeads('director')).toBe(true)
+    expect(can.handleSocialLeads('director')).toBe(false)
+    expect(can.viewSocialLeads('sale')).toBe(false)
+    expect(can.viewSocialLeads('marketing')).toBe(false)
+  })
 })
 
 describe('dealActions', () => {

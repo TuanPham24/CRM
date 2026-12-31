@@ -41,6 +41,10 @@ export const can = {
   exportCustomers: (role: Role) => has(role, ['admin', 'director']),
   /** Trang Nhập / xuất dữ liệu. */
   viewDataTools: (role: Role) => has(role, ['admin', 'sale_leader', 'director']),
+  /** Xem lead Facebook (người nhắn tin vào fanpage). */
+  viewSocialLeads: (role: Role) => has(role, ['admin', 'sale_leader', 'director']),
+  /** Tạo khách / bỏ qua lead Facebook. */
+  handleSocialLeads: (role: Role) => has(role, ['admin', 'sale_leader']),
   /** Quản trị: người dùng, vai trò, nhóm, khóa sổ tháng, ngày nghỉ. */
   manageSystem: (role: Role) => has(role, ['admin']),
   /** Có ít nhất một báo cáo. */
