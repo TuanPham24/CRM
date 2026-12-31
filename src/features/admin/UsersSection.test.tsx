@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   setRole: vi.fn(),
   setActive: vi.fn(),
   createUser: vi.fn(),
+  resetPassword: vi.fn(),
   toastError: vi.fn(),
 }))
 
@@ -26,6 +27,7 @@ vi.mock('./api', () => ({
   useSetUserRole: () => ({ mutateAsync: mocks.setRole }),
   useSetUserActive: () => ({ mutateAsync: mocks.setActive }),
   useCreateUser: () => ({ mutateAsync: mocks.createUser }),
+  useResetPassword: () => ({ mutateAsync: mocks.resetPassword, isPending: false }),
 }))
 
 const row = (name: string) => screen.getByText(name).closest('tr') as HTMLElement
@@ -108,5 +110,14 @@ describe('UsersSection', () => {
     fireEvent.change(within(dialog).getByLabelText('Email công ty'), { target: { value: 'sale1@crm.local' } })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Tạo tài khoản' }))
     expect(await within(dialog).findByText('Email này đã có tài khoản')).toBeInTheDocument()
+  })
+  it('đặt lại mật khẩu: chỉ có cho tài khoản không phải admin, đang hoạt động; hiện mật khẩu tạm một lần', async () => {
+    mocks.resetPassword.mockResolvedValue({ temp_password: 'MoiTam2345abcd' })
+    render(<UsersSection />)
+    expect(within(row('Đã Nghỉ')).queryByRole('button', { name: 'Đặt lại MK' })).not.toBeInTheDocument()
+    fireEvent.click(within(row('Nguyễn Sale')).getByRole('button', { name: 'Đặt lại MK' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Đặt lại mật khẩu' }))
+    await waitFor(() => expect(mocks.resetPassword).toHaveBeenCalledWith('s1'))
+    expect(await screen.findByDisplayValue('MoiTam2345abcd')).toBeInTheDocument()
   })
 })

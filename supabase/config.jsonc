@@ -477,7 +477,8 @@
   "functions": {
     "admin-create-user": { "verify_jwt": false },
     "export-customers": { "verify_jwt": false },
-    "facebook-webhook": { "verify_jwt": false }
+    "facebook-webhook": { "verify_jwt": false },
+    "website-lead": { "verify_jwt": false }
   },
 
   "analytics": {

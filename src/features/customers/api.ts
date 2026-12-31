@@ -12,6 +12,8 @@ export type CustomerFilters = {
   search: string
   status: ConsultStatus | ''
   potential: PotentialLevel | ''
+  /** '' = tất cả trong phạm vi; 'kho' = chưa giao; uuid = người phụ trách. Chỉ leader/admin dùng. */
+  owner: string
   page: number
 }
 
@@ -52,6 +54,8 @@ async function fetchCustomers(f: CustomerFilters): Promise<CustomerListResult> {
       .select(LIST_COLUMNS)
     if (f.status) q = q.eq('consult_status', f.status)
     if (f.potential) q = q.eq('potential_level', f.potential)
+    if (f.owner === 'kho') q = q.is('owner_id', null)
+    else if (f.owner) q = q.eq('owner_id', f.owner)
     const { data, error } = await q
     if (error) throw error
     const all = (data ?? []) as unknown as CustomerListItem[]
@@ -69,6 +73,8 @@ async function fetchCustomers(f: CustomerFilters): Promise<CustomerListResult> {
     .is('deleted_at', null)
   if (f.status) q = q.eq('consult_status', f.status)
   if (f.potential) q = q.eq('potential_level', f.potential)
+  if (f.owner === 'kho') q = q.is('owner_id', null)
+  else if (f.owner) q = q.eq('owner_id', f.owner)
   const from = f.page * PAGE_SIZE
   const { data, error, count } = await q
     .order('updated_at', { ascending: false })
@@ -222,6 +228,32 @@ export function useTransferCustomer(customerId: string) {
         p_reason: reason,
       })
       if (error) throw error
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['customers'] })
+      void queryClient.invalidateQueries({ queryKey: ['deals'] })
+    },
+  })
+}
+
+export const BULK_TRANSFER_MAX = 200
+
+/**
+ * Giao / chuyển / thu hồi nhiều khách một lần (leader, admin). DB kiểm tra quyền từng khách,
+ * ghi ownership_history từng khách và 1 dòng audit_log cho cả lô. Lỗi ở 1 khách => cả lô không đổi.
+ */
+export function useTransferCustomersBulk() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ ids, newOwnerId, reason }: { ids: string[]; newOwnerId: string | null; reason: string }) => {
+      const { data, error } = await supabase.rpc('transfer_customers_bulk', {
+        p_customer_ids: ids,
+        // NULL = thu hồi về kho (type sinh tự động chưa đánh dấu nullable).
+        p_new_owner_id: newOwnerId as string,
+        p_reason: reason,
+      })
+      if (error) throw error
+      return data as { transferred: number; skipped: number }
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['customers'] })

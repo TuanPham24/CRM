@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { generateTempPassword, parseCreateUserInput } from './create-user.ts'
+import { generateTempPassword, isResetPasswordRequest, parseCreateUserInput, parseResetPasswordInput } from './create-user.ts'
 
 const TEAM = '51000000-0000-4000-8000-00000000000a'
 
@@ -45,5 +45,18 @@ describe('generateTempPassword', () => {
     const p = generateTempPassword(10, fake)
     expect(call).toBe(2)
     expect(p).toMatch(/\d/)
+  })
+})
+
+describe('parseResetPasswordInput', () => {
+  it('nhận đúng yêu cầu đặt lại mật khẩu', () => {
+    const body = { action: 'reset_password', user_id: '42000000-0000-4000-8000-0000000000E1' }
+    expect(isResetPasswordRequest(body)).toBe(true)
+    expect(parseResetPasswordInput(body)).toEqual({ ok: true, userId: '42000000-0000-4000-8000-0000000000e1' })
+  })
+  it('từ chối user_id sai và không nhầm với yêu cầu tạo tài khoản', () => {
+    expect(parseResetPasswordInput({ action: 'reset_password', user_id: 'abc' })).toEqual({ ok: false, error: 'invalid_user' })
+    expect(parseResetPasswordInput(null)).toEqual({ ok: false, error: 'invalid_body' })
+    expect(isResetPasswordRequest({ email: 'a@b.vn', role: 'sale' })).toBe(false)
   })
 })

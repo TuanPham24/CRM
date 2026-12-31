@@ -5,6 +5,9 @@ import { parseEnv } from './env'
 
 const env = parseEnv(import.meta.env)
 
+/** Địa chỉ Edge Function website-lead (để admin dán vào Apps Script của Google Sheet). */
+export const WEBSITE_LEAD_URL = `${env.VITE_SUPABASE_URL.replace(/\/$/, '')}/functions/v1/website-lead`
+
 /**
  * Supabase client duy nhất của frontend (dùng anon/publishable key).
  * An toàn dữ liệu phụ thuộc hoàn toàn vào RLS trong database.

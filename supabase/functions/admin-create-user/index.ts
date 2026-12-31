@@ -1,10 +1,16 @@
-// Edge Function: admin tạo tài khoản (sale, leader, director, marketing) với mật khẩu tạm.
+// Edge Function: admin tạo tài khoản (sale, leader, director, marketing) với mật khẩu tạm,
+// hoặc đặt lại mật khẩu tạm cho nhân viên (body.action = 'reset_password'; không áp dụng cho admin).
 // - Chỉ admin đang hoạt động gọi được (kiểm tra bằng JWT của người gọi qua RPC is_admin).
 // - service_role chỉ dùng để tạo auth user; gán vai trò/xếp nhóm gọi bằng JWT của admin
 //   (admin_setup_new_user) để nhật ký ghi đúng người thao tác.
 // - Không log email, mật khẩu, token. Lỗi trả về chỉ là mã ngắn.
 import { createClient } from 'npm:@supabase/supabase-js@2'
-import { generateTempPassword, parseCreateUserInput } from '../_shared/create-user.ts'
+import {
+  generateTempPassword,
+  isResetPasswordRequest,
+  parseCreateUserInput,
+  parseResetPasswordInput,
+} from '../_shared/create-user.ts'
 import { bearerToken, corsHeaders, errorJson, json } from '../_shared/http.ts'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? ''
@@ -35,13 +41,31 @@ Deno.serve(async (req) => {
   } catch {
     return errorJson('invalid_body', 400)
   }
-  const parsed = parseCreateUserInput(body)
-  if (!parsed.ok) return errorJson(parsed.error, 400)
-  const input = parsed.value
-
   const service = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
   })
+
+  if (isResetPasswordRequest(body)) {
+    const reset = parseResetPasswordInput(body)
+    if (!reset.ok) return errorJson(reset.error, 400)
+    // Kiểm tra quyền + đích không phải admin + thu hồi phiên + ghi nhật ký, bằng JWT của admin.
+    const { error: prepErr } = await asCaller.rpc('admin_prepare_password_reset', { p_user_id: reset.userId })
+    if (prepErr) {
+      if (prepErr.code === '42501') return errorJson('forbidden_target', 403)
+      return errorJson('reset_rejected', 400, { message: prepErr.message })
+    }
+    const newPassword = generateTempPassword()
+    const { error: updErr } = await service.auth.admin.updateUserById(reset.userId, { password: newPassword })
+    if (updErr) {
+      console.error('admin-create-user: đặt lại mật khẩu lỗi', updErr.status ?? '')
+      return errorJson('reset_failed', 500)
+    }
+    return json({ user_id: reset.userId, temp_password: newPassword })
+  }
+
+  const parsed = parseCreateUserInput(body)
+  if (!parsed.ok) return errorJson(parsed.error, 400)
+  const input = parsed.value
   const tempPassword = generateTempPassword()
   const { data: created, error: createErr } = await service.auth.admin.createUser({
     email: input.email,

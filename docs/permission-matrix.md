@@ -233,3 +233,18 @@ Tình huống: hợp đồng ký 28/01, admin đã khóa tháng 01 để tính l
 
 - Tạo/mời người dùng và chặn đăng nhập ở tầng Auth khi khóa tài khoản: cần Edge Function dùng service role (vùng 🔒 1), sẽ trình duyệt riêng.
 - Màn hình đăng nhập và trang quản lý tài khoản.
+
+### Giao nhiều khách, form website, đặt lại mật khẩu (31/12/2026)
+
+| Thao tác | sale | sale_leader | director | marketing | admin |
+|---|---|---|---|---|---|
+| `transfer_customers_bulk` (tối đa 200 khách/lần) | ✗ | khách trong nhóm + kho, giao cho thành viên nhóm | ✗ | ✗ | có |
+| Xem / tạo / tắt / đổi mã khóa `lead_forms` | ✗ | ✗ | ✗ | ✗ | có |
+| Xem `website_lead_events` (không chứa thông tin khách) | ✗ | ✗ | có | ✗ | có |
+| `ingest_website_lead` | chỉ `service_role` (Edge Function `website-lead`, xác thực bằng mã khóa form) |||||
+| Đặt lại mật khẩu (`admin_prepare_password_reset` + Edge Function) | ✗ | ✗ | ✗ | ✗ | người không phải admin |
+
+- Giao hàng loạt đi qua `transfer_customer` cho từng khách: cùng kiểm tra phạm vi, cùng ghi `ownership_history`;
+  1 dòng `audit_log` (`customers_bulk_transfer`) cho cả lô. Lỗi ở 1 khách thì cả lô không đổi.
+- Lead từ form vào kho (`owner_id = NULL`); trùng SĐT/email không sửa khách cũ.
+- Đặt lại mật khẩu: bật `must_change_password`, xóa phiên cũ (`auth.sessions`), ghi `role_change_history` (`reset_password`).
