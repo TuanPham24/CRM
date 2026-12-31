@@ -20,6 +20,25 @@ describe('can', () => {
     expect(can.returnCustomer('sale')).toBe(true)
     expect(can.returnCustomer('sale_leader')).toBe(false)
   })
+
+  it('import: admin, leader; xuất: admin, ban giám đốc; sale và marketing không có', () => {
+    expect(can.importCustomers('admin')).toBe(true)
+    expect(can.importCustomers('sale_leader')).toBe(true)
+    expect(can.importCustomers('sale')).toBe(false)
+    expect(can.importCustomers('marketing')).toBe(false)
+    expect(can.exportCustomers('director')).toBe(true)
+    expect(can.exportCustomers('sale_leader')).toBe(false)
+    expect(can.viewDataTools('sale')).toBe(false)
+    expect(can.viewDataTools('marketing')).toBe(false)
+  })
+
+  it('lead Facebook: admin, leader xử lý; ban giám đốc chỉ xem; sale, marketing không thấy', () => {
+    expect(can.handleSocialLeads('sale_leader')).toBe(true)
+    expect(can.viewSocialLeads('director')).toBe(true)
+    expect(can.handleSocialLeads('director')).toBe(false)
+    expect(can.viewSocialLeads('sale')).toBe(false)
+    expect(can.viewSocialLeads('marketing')).toBe(false)
+  })
 })
 
 describe('dealActions', () => {

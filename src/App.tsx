@@ -16,8 +16,10 @@ const CustomerDetailPage = lazy(() =>
   import('@/features/customers/CustomerDetailPage').then((m) => ({ default: m.CustomerDetailPage })),
 )
 const CustomersPage = lazy(() => import('@/features/customers/CustomersPage').then((m) => ({ default: m.CustomersPage })))
+const DataPage = lazy(() => import('@/features/import-export/DataPage').then((m) => ({ default: m.DataPage })))
 const DealsPage = lazy(() => import('@/features/deals/DealsPage').then((m) => ({ default: m.DealsPage })))
 const LeadAlertsPage = lazy(() => import('@/features/reports/LeadAlertsPage').then((m) => ({ default: m.LeadAlertsPage })))
+const SocialLeadsPage = lazy(() => import('@/features/social/SocialLeadsPage').then((m) => ({ default: m.SocialLeadsPage })))
 const ReportsPage = lazy(() => import('@/features/reports/ReportsPage').then((m) => ({ default: m.ReportsPage })))
 
 function PageFallback() {
@@ -79,6 +81,24 @@ function LeadAlertsRoute() {
   )
 }
 
+function SocialLeadsRoute() {
+  const user = useCurrentUser()
+  return (
+    <RoleGate allowed={can.viewSocialLeads(user.role)}>
+      <SocialLeadsPage />
+    </RoleGate>
+  )
+}
+
+function DataRoute() {
+  const user = useCurrentUser()
+  return (
+    <RoleGate allowed={can.viewDataTools(user.role)}>
+      <DataPage />
+    </RoleGate>
+  )
+}
+
 function AdminRoute() {
   const user = useCurrentUser()
   return (
@@ -113,6 +133,8 @@ export function AppRoutes() {
         <Route path="deal" element={<DealsRoute />} />
         <Route path="bao-cao" element={<ReportsRoute />} />
         <Route path="canh-bao-lead" element={<LeadAlertsRoute />} />
+        <Route path="lead-facebook" element={<SocialLeadsRoute />} />
+        <Route path="nhap-xuat" element={<DataRoute />} />
         <Route path="quan-tri" element={<AdminRoute />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

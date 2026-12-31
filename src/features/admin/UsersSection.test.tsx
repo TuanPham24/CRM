@@ -5,6 +5,7 @@ import { UsersSection } from './UsersSection'
 const mocks = vi.hoisted(() => ({
   setRole: vi.fn(),
   setActive: vi.fn(),
+  createUser: vi.fn(),
   toastError: vi.fn(),
 }))
 
@@ -24,6 +25,7 @@ vi.mock('./api', () => ({
   useTeams: () => ok([{ id: 't1', name: 'Sale chung' }]),
   useSetUserRole: () => ({ mutateAsync: mocks.setRole }),
   useSetUserActive: () => ({ mutateAsync: mocks.setActive }),
+  useCreateUser: () => ({ mutateAsync: mocks.createUser }),
 }))
 
 const row = (name: string) => screen.getByText(name).closest('tr') as HTMLElement
@@ -70,5 +72,41 @@ describe('UsersSection', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Khóa tài khoản' }))
     await waitFor(() => expect(mocks.setActive).toHaveBeenCalledWith({ userId: 's1', active: false, reason: 'Nghỉ việc' }))
     expect(mocks.toastError).toHaveBeenCalledWith('Không thể khóa admin cuối cùng')
+  })
+
+  it('tạo tài khoản sale: gửi đúng dữ liệu và hiện mật khẩu tạm một lần', async () => {
+    mocks.createUser.mockResolvedValue({ user_id: 'u9', email: 'sale9@crm.local', temp_password: 'TamThoi2345ab' })
+    render(<UsersSection />)
+    fireEvent.click(screen.getByRole('button', { name: 'Tạo tài khoản' }))
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.change(within(dialog).getByLabelText('Họ tên'), { target: { value: 'Sale Chín' } })
+    fireEvent.change(within(dialog).getByLabelText('Email công ty'), { target: { value: 'sale9@crm.local' } })
+    fireEvent.change(within(dialog).getByLabelText('Nhóm'), { target: { value: 't1' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Tạo tài khoản' }))
+    await waitFor(() =>
+      expect(mocks.createUser).toHaveBeenCalledWith({ full_name: 'Sale Chín', email: 'sale9@crm.local', role: 'sale', team_id: 't1' }),
+    )
+    expect(await screen.findByDisplayValue('TamThoi2345ab')).toBeInTheDocument()
+  })
+
+  it('tạo tài khoản: không có lựa chọn admin, marketing không có ô nhóm', async () => {
+    render(<UsersSection />)
+    fireEvent.click(screen.getByRole('button', { name: 'Tạo tài khoản' }))
+    const dialog = await screen.findByRole('dialog')
+    const roleSelect = within(dialog).getByLabelText('Vai trò')
+    expect(within(roleSelect).queryByRole('option', { name: 'Quản trị' })).not.toBeInTheDocument()
+    fireEvent.change(roleSelect, { target: { value: 'marketing' } })
+    expect(within(dialog).queryByLabelText('Nhóm')).not.toBeInTheDocument()
+  })
+
+  it('tạo tài khoản: email đã tồn tại thì báo lỗi, không đóng hộp thoại', async () => {
+    mocks.createUser.mockRejectedValue({ code: 'email_exists' })
+    render(<UsersSection />)
+    fireEvent.click(screen.getByRole('button', { name: 'Tạo tài khoản' }))
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.change(within(dialog).getByLabelText('Họ tên'), { target: { value: 'Trùng' } })
+    fireEvent.change(within(dialog).getByLabelText('Email công ty'), { target: { value: 'sale1@crm.local' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Tạo tài khoản' }))
+    expect(await within(dialog).findByText('Email này đã có tài khoản')).toBeInTheDocument()
   })
 })
