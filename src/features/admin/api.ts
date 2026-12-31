@@ -250,7 +250,7 @@ export function useCreateUser() {
         if (body.error === 'setup_failed') {
           throw { code: 'P0001', message: `Đã tạo tài khoản nhưng chưa gán được vai trò: ${body.message ?? ''}. Hãy gán vai trò thủ công.` }
         }
-        throw { code: body.error ?? 'unknown' }
+        throw { code: body.error === 'forbidden' ? '42501' : (body.error ?? 'unknown') }
       }
       if (!data) throw { code: 'unknown' }
       return data
