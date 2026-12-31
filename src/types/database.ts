@@ -157,6 +157,58 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"import_job_rows": {
+                  Row: {
+                    "created_at": string,"created_by": string,"customer_id": string | null,"error_code": string | null,"id": string,"job_id": string,"row_number": number,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by": string,"customer_id"?: string | null,"error_code"?: string | null,"id"?: string,"job_id": string,"row_number": number,"status": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string,"customer_id"?: string | null,"error_code"?: string | null,"id"?: string,"job_id"?: string,"row_number"?: number,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "import_job_rows_customer_id_fkey"
+      columns: ["customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "import_job_rows_job_id_fkey"
+      columns: ["job_id"]
+isOneToOne: false
+      referencedRelation: "import_jobs"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"import_jobs": {
+                  Row: {
+                    "created_at": string,"created_by": string,"default_source_id": string,"duplicate_rows": number,"error_rows": number,"file_name": string,"finished_at": string | null,"id": string,"inserted_rows": number,"owner_id": string | null,"received_rows": number,"status": string,"total_rows": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by": string,"default_source_id": string,"duplicate_rows"?: number,"error_rows"?: number,"file_name": string,"finished_at"?: string | null,"id"?: string,"inserted_rows"?: number,"owner_id"?: string | null,"received_rows"?: number,"status"?: string,"total_rows": number,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string,"default_source_id"?: string,"duplicate_rows"?: number,"error_rows"?: number,"file_name"?: string,"finished_at"?: string | null,"id"?: string,"inserted_rows"?: number,"owner_id"?: string | null,"received_rows"?: number,"status"?: string,"total_rows"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "import_jobs_default_source_id_fkey"
+      columns: ["default_source_id"]
+isOneToOne: false
+      referencedRelation: "lead_sources"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "import_jobs_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"lead_sources": {
                   Row: {
                     "code": string,"created_at": string,"created_by": string | null,"id": string,"is_active": boolean,"is_self_sourced": boolean,"name": string,"sort_order": number,"updated_at": string
@@ -347,6 +399,9 @@ isOneToOne: true
 "assert_admin_caller":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"assert_import_caller":
+{ Args: { "p_owner_id": string }; Returns: string
+                           },
 "assert_period_open":
 { Args: { "p_date": string }; Returns: undefined
                            },
@@ -370,6 +425,42 @@ isOneToOne: true
                            },
 "has_any_role":
 { Args: { "p_roles": (Database["public"]['Enums']["app_role"])[] }; Returns: boolean
+                           },
+"import_check_duplicates":
+{ Args: { "p_emails": (string)[],"p_phones": (string)[] }; Returns: {
+              "kind": string,"value": string
+            }[]
+                           },
+"import_customers_batch":
+{ Args: { "p_job_id": string,"p_rows": Json }; Returns: {
+              "error_code": string,"row_number": number,"status": string
+            }[]
+                           },
+"import_finish":
+{ Args: { "p_job_id": string }; Returns: {
+              "created_at": string,
+"created_by": string,
+"default_source_id": string,
+"duplicate_rows": number,
+"error_rows": number,
+"file_name": string,
+"finished_at": string | null,
+"id": string,
+"inserted_rows": number,
+"owner_id": string | null,
+"received_rows": number,
+"status": string,
+"total_rows": number,
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "import_jobs"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"import_start":
+{ Args: { "p_default_source_id": string,"p_file_name": string,"p_owner_id"?: string,"p_total_rows": number }; Returns: string
                            },
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
