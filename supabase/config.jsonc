@@ -476,7 +476,8 @@
   // nên tắt verify_jwt ở gateway để preflight CORS / webhook Facebook đi qua được.
   "functions": {
     "admin-create-user": { "verify_jwt": false },
-    "export-customers": { "verify_jwt": false }
+    "export-customers": { "verify_jwt": false },
+    "facebook-webhook": { "verify_jwt": false }
   },
 
   "analytics": {

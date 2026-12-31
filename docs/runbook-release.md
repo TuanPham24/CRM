@@ -66,6 +66,7 @@ Các function nằm trong `supabase/functions/`. Supabase tự cấp `SUPABASE_U
 ```powershell
 npx.cmd supabase functions deploy admin-create-user --no-verify-jwt
 npx.cmd supabase functions deploy export-customers --no-verify-jwt
+npx.cmd supabase functions deploy facebook-webhook --no-verify-jwt   # cần secrets, xem docs/runbook-facebook.md
 ```
 
 `--no-verify-jwt` là đúng thiết kế: function tự kiểm tra người gọi (gọi RPC bằng JWT của người gọi: `is_admin`,
