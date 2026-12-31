@@ -67,7 +67,11 @@ Các function nằm trong `supabase/functions/`. Supabase tự cấp `SUPABASE_U
 npx.cmd supabase functions deploy admin-create-user --no-verify-jwt
 npx.cmd supabase functions deploy export-customers --no-verify-jwt
 npx.cmd supabase functions deploy facebook-webhook --no-verify-jwt   # cần secrets, xem docs/runbook-facebook.md
+npx.cmd supabase functions deploy website-lead --no-verify-jwt       # Google Form, xem docs/runbook-google-form.md
 ```
+
+Chạy trong phiên Claude Code thì CLI không hỏi xác nhận được: thêm `--yes` (sau khi đã xem `--dry-run` với `db push`).
+**Luôn `db push` trước rồi mới merge PR**: frontend mới đọc bảng/cột mới, merge trước sẽ làm lỗi trang.
 
 `--no-verify-jwt` là đúng thiết kế: function tự kiểm tra người gọi (gọi RPC bằng JWT của người gọi: `is_admin`,
 `export_customers`) và cần cho request CORS preflight đi qua. `export-customers` không dùng service role.

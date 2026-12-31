@@ -243,6 +243,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"lead_forms": {
+                  Row: {
+                    "campaign": string | null,"consent_text_version": string | null,"created_at": string,"created_by": string | null,"id": string,"is_active": boolean,"key_hash": string,"key_hint": string,"last_received_at": string | null,"name": string,"received_count": number,"require_consent": boolean,"source_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "campaign"?: string | null,"consent_text_version"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"key_hash": string,"key_hint": string,"last_received_at"?: string | null,"name": string,"received_count"?: number,"require_consent"?: boolean,"source_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "campaign"?: string | null,"consent_text_version"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"key_hash"?: string,"key_hint"?: string,"last_received_at"?: string | null,"name"?: string,"received_count"?: number,"require_consent"?: boolean,"source_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lead_forms_source_id_fkey"
+      columns: ["source_id"]
+isOneToOne: false
+      referencedRelation: "lead_sources"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"lead_sources": {
                   Row: {
                     "code": string,"created_at": string,"created_by": string | null,"id": string,"is_active": boolean,"is_self_sourced": boolean,"name": string,"sort_order": number,"updated_at": string
@@ -417,6 +437,32 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"website_lead_events": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"customer_id": string | null,"error_code": string | null,"form_id": string,"id": string,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"customer_id"?: string | null,"error_code"?: string | null,"form_id": string,"id"?: string,"status": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"customer_id"?: string | null,"error_code"?: string | null,"form_id"?: string,"id"?: string,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "website_lead_events_customer_id_fkey"
+      columns: ["customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "website_lead_events_form_id_fkey"
+      columns: ["form_id"]
+isOneToOne: false
+      referencedRelation: "lead_forms"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -429,6 +475,9 @@ isOneToOne: true
 "admin_adjust_won_deal":
 { Args: { "p_contract_signed_date": string,"p_deal_id": string,"p_discount_amount": number,"p_list_amount": number,"p_reason": string,"p_vat_rate_percent": number }; Returns: undefined
                            },
+"admin_create_lead_form":
+{ Args: { "p_campaign"?: string,"p_consent_text_version"?: string,"p_name": string,"p_require_consent"?: boolean,"p_source_id": string }; Returns: Json
+                           },
 "admin_create_team":
 { Args: { "p_name": string }; Returns: string
                            },
@@ -438,6 +487,9 @@ isOneToOne: true
 "admin_remove_team_member":
 { Args: { "p_team_id": string,"p_user_id": string }; Returns: undefined
                            },
+"admin_rotate_lead_form_key":
+{ Args: { "p_id": string }; Returns: string
+                           },
 "admin_set_user_active":
 { Args: { "p_active": boolean,"p_reason"?: string,"p_user_id": string }; Returns: undefined
                            },
@@ -446,6 +498,9 @@ isOneToOne: true
                            },
 "admin_setup_new_user":
 { Args: { "p_role": Database["public"]['Enums']["app_role"],"p_team_id"?: string,"p_user_id": string }; Returns: undefined
+                           },
+"admin_update_lead_form":
+{ Args: { "p_campaign": string,"p_consent_text_version": string,"p_id": string,"p_is_active": boolean,"p_name": string,"p_require_consent": boolean,"p_source_id": string }; Returns: undefined
                            },
 "apply_owner_change":
 { Args: { "p_action": string,"p_customer_id": string,"p_from": string,"p_reason": string,"p_to": string }; Returns: undefined
@@ -538,6 +593,9 @@ isOneToOne: true
               "contact_id": string,"customer_id": string,"needs_name": boolean
             }[]
                            },
+"ingest_website_lead":
+{ Args: { "p_campaign"?: string,"p_consent"?: boolean,"p_email": string,"p_full_name": string,"p_key_hash": string,"p_marketing_consent"?: boolean,"p_need"?: string,"p_phone": string }; Returns: Json
+                           },
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -569,6 +627,15 @@ isOneToOne: true
 { Args: { "p_as_of"?: string,"p_limit"?: number,"p_offset"?: number }; Returns: {
               "alert_type": string,"customer_id": string,"owner_id": string,"since": string,"working_days": number
             }[]
+                           },
+"lead_form_check_input":
+{ Args: { "p_campaign": string,"p_consent_version": string,"p_name": string,"p_source_id": string }; Returns: undefined
+                           },
+"lead_form_key_hash":
+{ Args: { "p_key": string }; Returns: string
+                           },
+"lead_form_new_key":
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "led_member_ids":
 { Args: Record<PropertyKey, never>; Returns: (string)[]

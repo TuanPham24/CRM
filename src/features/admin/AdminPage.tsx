@@ -7,6 +7,7 @@ import { ROLE_LABELS, type AppRole } from '@/lib/labels'
 import { cn } from '@/lib/utils'
 import { useAdminUsers, useRoleHistory, type RoleChange } from './api'
 import { HolidaysSection } from './HolidaysSection'
+import { LeadFormsSection } from './LeadFormsSection'
 import { PeriodLocksSection } from './PeriodLocksSection'
 import { TeamsSection } from './TeamsSection'
 import { UsersSection } from './UsersSection'
@@ -97,6 +98,7 @@ const TABS = [
   { value: 'nhom', label: 'Nhóm sale', render: () => <TeamsSection /> },
   { value: 'khoa-so', label: 'Khóa sổ tháng', render: () => <PeriodLocksSection /> },
   { value: 'ngay-nghi', label: 'Ngày nghỉ lễ', render: () => <HolidaysSection /> },
+  { value: 'form-website', label: 'Form website', render: () => <LeadFormsSection /> },
   { value: 'nhat-ky', label: 'Nhật ký', render: () => <HistorySection /> },
 ] as const
 

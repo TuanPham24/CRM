@@ -290,3 +290,95 @@ export function useResetPassword() {
     onSettled: () => void queryClient.invalidateQueries({ queryKey: ['admin', 'role-history'] }),
   })
 }
+
+export type LeadForm = {
+  id: string
+  name: string
+  source_id: string
+  campaign: string | null
+  require_consent: boolean
+  consent_text_version: string | null
+  key_hint: string
+  is_active: boolean
+  received_count: number
+  last_received_at: string | null
+  created_at: string
+  source: { name: string } | null
+}
+
+export type LeadFormValues = {
+  name: string
+  source_id: string
+  campaign: string
+  require_consent: boolean
+  consent_text_version: string
+}
+
+/** Form website / Google Form (chỉ admin đọc được, RLS). */
+export function useLeadForms() {
+  return useQuery({
+    queryKey: ['admin', 'lead-forms'],
+    queryFn: async (): Promise<LeadForm[]> => {
+      const { data, error } = await supabase
+        .from('lead_forms')
+        .select(
+          'id, name, source_id, campaign, require_consent, consent_text_version, key_hint, is_active, received_count, last_received_at, created_at, source:lead_sources(name)',
+        )
+        .order('created_at', { ascending: false })
+        .limit(200)
+      if (error) throw error
+      return (data ?? []) as unknown as LeadForm[]
+    },
+  })
+}
+
+/** Tạo form; mã khóa chỉ trả về lần này. */
+export function useCreateLeadForm() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (v: LeadFormValues): Promise<{ id: string; key: string }> => {
+      const { data, error } = await supabase.rpc('admin_create_lead_form', {
+        p_name: v.name,
+        p_source_id: v.source_id,
+        p_campaign: v.campaign,
+        p_require_consent: v.require_consent,
+        p_consent_text_version: v.consent_text_version,
+      })
+      if (error) throw error
+      return data as { id: string; key: string }
+    },
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: ['admin', 'lead-forms'] }),
+  })
+}
+
+export function useSetLeadFormActive() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ form, active }: { form: LeadForm; active: boolean }) => {
+      const { error } = await supabase.rpc('admin_update_lead_form', {
+        p_id: form.id,
+        p_name: form.name,
+        p_source_id: form.source_id,
+        p_campaign: form.campaign ?? '',
+        p_require_consent: form.require_consent,
+        p_consent_text_version: form.consent_text_version ?? '',
+        p_is_active: active,
+      })
+      if (error) throw error
+    },
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: ['admin', 'lead-forms'] }),
+  })
+}
+
+/** Đổi mã khóa (mã cũ hết hiệu lực ngay); mã mới chỉ trả về lần này. */
+export function useRotateLeadFormKey() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (id: string): Promise<string> => {
+      const { data, error } = await supabase.rpc('admin_rotate_lead_form_key', { p_id: id })
+      if (error) throw error
+      return data as string
+    },
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: ['admin', 'lead-forms'] }),
+  })
+}
