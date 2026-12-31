@@ -157,6 +157,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"facebook_lead_events": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"customer_id": string | null,"form_id": string | null,"id": string,"leadgen_id": string,"page_id": string,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"customer_id"?: string | null,"form_id"?: string | null,"id"?: string,"leadgen_id": string,"page_id": string,"status": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"customer_id"?: string | null,"form_id"?: string | null,"id"?: string,"leadgen_id"?: string,"page_id"?: string,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "facebook_lead_events_customer_id_fkey"
+      columns: ["customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"holidays": {
                   Row: {
                     "created_at": string,"created_by": string | null,"holiday_date": string,"id": string,"name": string,"updated_at": string
@@ -317,6 +337,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"social_contacts": {
+                  Row: {
+                    "channel": string,"created_at": string,"created_by": string | null,"customer_id": string | null,"display_name": string | null,"external_id": string,"first_message_at": string,"first_message_excerpt": string | null,"handled_at": string | null,"handled_by": string | null,"handled_note": string | null,"id": string,"last_message_at": string,"message_count": number,"page_id": string,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "channel"?: string,"created_at"?: string,"created_by"?: string | null,"customer_id"?: string | null,"display_name"?: string | null,"external_id": string,"first_message_at"?: string,"first_message_excerpt"?: string | null,"handled_at"?: string | null,"handled_by"?: string | null,"handled_note"?: string | null,"id"?: string,"last_message_at"?: string,"message_count"?: number,"page_id": string,"status"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "channel"?: string,"created_at"?: string,"created_by"?: string | null,"customer_id"?: string | null,"display_name"?: string | null,"external_id"?: string,"first_message_at"?: string,"first_message_excerpt"?: string | null,"handled_at"?: string | null,"handled_by"?: string | null,"handled_note"?: string | null,"id"?: string,"last_message_at"?: string,"message_count"?: number,"page_id"?: string,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "social_contacts_customer_id_fkey"
+      columns: ["customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"team_members": {
                   Row: {
                     "created_at": string,"created_by": string | null,"id": string,"is_leader": boolean,"team_id": string,"updated_at": string,"user_id": string
@@ -422,6 +462,9 @@ isOneToOne: true
 "assert_signed_date":
 { Args: { "p_date": string }; Returns: undefined
                            },
+"assert_social_handler":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "can_approve_deal_of":
 { Args: { "p_owner": string }; Returns: boolean
                            },
@@ -436,6 +479,11 @@ isOneToOne: true
                            },
 "export_customers":
 { Args: { "p_filters"?: Json }; Returns: Json
+                           },
+"facebook_upsert_customer":
+{ Args: { "p_campaign": string,"p_email": string,"p_full_name": string,"p_need"?: string,"p_phone": string }; Returns: {
+              "created": boolean,"customer_id": string
+            }[]
                            },
 "handover_user_customers":
 { Args: { "p_from_user_id": string,"p_reason": string,"p_to_user_id": string }; Returns: number
@@ -478,6 +526,14 @@ isOneToOne: true
       } },
 "import_start":
 { Args: { "p_default_source_id": string,"p_file_name": string,"p_owner_id"?: string,"p_total_rows": number }; Returns: string
+                           },
+"ingest_facebook_lead":
+{ Args: { "p_campaign": string,"p_email": string,"p_form_id": string,"p_full_name": string,"p_leadgen_id": string,"p_page_id": string,"p_phone": string }; Returns: string
+                           },
+"ingest_facebook_message":
+{ Args: { "p_page_id": string,"p_phone"?: string,"p_psid": string,"p_sent_at": string,"p_text": string }; Returns: {
+              "contact_id": string,"customer_id": string,"needs_name": boolean
+            }[]
                            },
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
@@ -629,6 +685,15 @@ isOneToOne: true
         isOneToOne: false
         isSetofReturn: true
       } },
+"set_social_contact_name":
+{ Args: { "p_contact_id": string,"p_name": string }; Returns: undefined
+                           },
+"social_contact_convert":
+{ Args: { "p_contact_id": string,"p_email": string,"p_full_name": string,"p_owner_id"?: string,"p_phone": string }; Returns: string
+                           },
+"social_contact_ignore":
+{ Args: { "p_contact_id": string,"p_note": string }; Returns: undefined
+                           },
 "soft_delete_customer":
 { Args: { "p_customer_id": string,"p_reason": string }; Returns: undefined
                            },

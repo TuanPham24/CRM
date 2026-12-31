@@ -153,3 +153,11 @@ where d.id = x.id;
 
 update public.customers c set consult_status = 'chot'
 where exists (select 1 from public.deals d where d.customer_id = c.id and d.stage = 'thang');
+
+-- Lead Facebook giả (người nhắn tin vào fanpage, chưa để lại SĐT). Chỉ dùng ở local.
+insert into public.social_contacts (page_id, external_id, display_name, first_message_excerpt, first_message_at, last_message_at, message_count)
+values
+  ('100000000000001', 'psid-gia-001', 'Trần Thị Messenger', 'Cho em hỏi giá gói TVC AI 30 giây ạ', now() - interval '3 hours', now() - interval '2 hours', 3),
+  ('100000000000001', 'psid-gia-002', 'Lê Văn Inbox', 'Shop ơi tư vấn giúp mình', now() - interval '1 day', now() - interval '1 day', 1),
+  ('100000000000001', 'psid-gia-003', null, 'Bên mình có làm video AI cho spa không?', now() - interval '20 minutes', now() - interval '20 minutes', 1)
+on conflict (channel, page_id, external_id) do nothing;
